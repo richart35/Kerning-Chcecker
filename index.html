@@ -153,7 +153,7 @@
     main {
       max-width: 1400px;
       margin: 0 auto;
-      padding: 2.5rem 2rem 6rem;
+      padding: 2.5rem 2rem 4rem;
     }
 
     .hero {
@@ -565,6 +565,11 @@
       max-width: 92vw;
     }
 
+    .modal-canvas-content.kern-off {
+      font-kerning: none;
+      font-feature-settings: "kern" 0;
+    }
+
     .modal-pair-display {
       font-family: var(--user-font);
       font-size: 20vw;
@@ -576,12 +581,46 @@
       justify-content: center;
     }
 
+    .modal-pair-ghost {
+      position: absolute;
+      inset: 0;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      color: rgba(225, 29, 72, 0.26);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .kern-shift-glyph {
+      transition: margin-left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .modal-pair-guides {
       position: absolute;
       inset: 0;
       border-top: 1px dashed rgba(225, 29, 72, 0.35);
       border-bottom: 1px dashed rgba(225, 29, 72, 0.35);
       pointer-events: none;
+    }
+
+    .metric-guide-line {
+      position: absolute;
+      left: -2rem;
+      right: -2rem;
+      border-top: 1px dashed rgba(37, 99, 235, 0.45);
+      pointer-events: none;
+    }
+
+    .metric-guide-label {
+      position: absolute;
+      right: 0;
+      top: -12px;
+      font-family: monospace;
+      font-size: 0.62rem;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0 3px;
     }
 
     .sb-glyph-box {
@@ -792,6 +831,236 @@
       justify-content: flex-end;
       gap: 0.75rem;
     }
+
+    /* Kerning Classes Guide & Proofing Strings Section */
+    .classes-guide-box {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .classes-guide-note {
+      border-left: 3px solid var(--ink);
+      padding-left: 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .classes-guide-note strong {
+      display: block;
+      font-family: monospace;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.25rem;
+    }
+
+    .classes-guide-note p + p {
+      margin-top: 0.45rem;
+      color: var(--ink-muted);
+      font-size: 0.86rem;
+    }
+
+    .classes-rec-highlight {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn);
+      color: var(--ink);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .classes-rec-highlight strong {
+      display: inline;
+      color: var(--warn);
+      margin-right: 0.35rem;
+    }
+
+    .classes-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .classes-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .proofing-workflow-note {
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .proofing-workflow-note p {
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .proofing-workflow-steps {
+      font-family: monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      white-space: nowrap;
+    }
+
+    .class-group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .class-group-card h3 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .class-subhead {
+      font-family: monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0.85rem 0 0.4rem;
+    }
+
+    .class-list {
+      list-style: none;
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+    }
+
+    .class-list li {
+      line-height: 1.5;
+    }
+
+    .class-list code {
+      font-family: monospace;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.08rem 0.35rem;
+      font-size: 0.78rem;
+      display: inline-block;
+      margin-top: 0.15rem;
+    }
+
+    .classes-footer-actions {
+      margin-top: 1.25rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .classes-footer-actions span {
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .proofing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .proofing-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 1.5rem;
+      cursor: zoom-in;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .proofing-card:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+
+    .proofing-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .proofing-card-header h3 {
+      font-family: monospace;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .proofing-text {
+      font-family: var(--user-font);
+      font-size: 1.15rem;
+      line-height: 1.75;
+      word-break: break-word;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    footer {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem 2rem 3.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
@@ -879,7 +1148,90 @@
     <section class="specimen-grid" id="specimenContainer"></section>
 
     <div id="pairsSectionsContainer"></div>
+
+    <div class="section-header">
+      <h2>09 / Class-Based Kerning Strings &amp; Proofing Text</h2>
+      <span class="section-meta">Click any card to inspect with error highlights, or copy &amp; paste into your font editor</span>
+    </div>
+
+    <section class="classes-guide-box">
+      <div class="classes-guide-note">
+        <strong>Recommended Kerning Classes Setup (Latin Extended)</strong>
+        <p>
+          For these class-based kerning strings to work cleanly in FontLab, Glyphs, or FontForge, group your glyphs into Left-Side and Right-Side kerning classes first so adjustments propagate across accented and structurally similar characters.
+        </p>
+        <div class="classes-rec-highlight">
+          <strong>Recommendation:</strong> This table is a starting baseline—every typeface has unique proportions, terminals, and diacritic shapes. Review and tailor these classes to match your specific design and glyph set.
+        </div>
+      </div>
+
+      <div class="classes-columns">
+        <div class="class-group-card">
+          <h3>Uppercase Kerning Classes</h3>
+          <div class="class-subhead">Left-Side Classes (Second Glyph in a Pair)</div>
+          <ul class="class-list">
+            <li><strong>H Class (Flat Stems):</strong><br><code>H B D E F I J K L M N P R Ħ Ĳ Ķ Ĺ Ļ Ľ Ŀ Ł Ń Ņ Ň Ŕ Ŗ Ř Ŧ Þ Đ Ð Ē Ĕ Ė Ę Ě É È Ê Ë Ì Í Î Ï Ĩ Ī Ĭ Į İ</code></li>
+            <li><strong>O Class (Round Left):</strong><br><code>O C G Q Œ Ó Ò Ô Ö Õ Ø Ō Ŏ Ő Ć Ĉ Ċ Č Ç Ĝ Ğ Ġ Ģ</code></li>
+            <li><strong>A Class (Left Diagonal):</strong><br><code>A À Á Â Ã Ä Å Æ Ā Ă Ą</code></li>
+            <li><strong>V Class (Left Steep Diagonal):</strong><br><code>V W Y Ŵ Ý Ŷ Ÿ</code></li>
+            <li><strong>U Class (Left Curve/Stem):</strong><br><code>U Ú Ù Û Ü Ũ Ū Ŭ Ů Ű Ų</code></li>
+          </ul>
+
+          <div class="class-subhead">Right-Side Classes (First Glyph in a Pair)</div>
+          <ul class="class-list">
+            <li><strong>H Class (Flat Stems):</strong><br><code>H I M N Ħ Ĳ Ì Í Î Ï Ĩ Ī Ĭ Į İ Ń Ņ Ň</code></li>
+            <li><strong>O Class (Round Right):</strong><br><code>O C D G Q Œ Ó Ò Ô Ö Õ Ø Ō Ŏ Ő Ć Ĉ Ċ Č Ç Ď Đ Ð Ĝ Ğ Ġ Ģ</code></li>
+            <li><strong>E Class (Open / Arms):</strong><br><code>E F L Z É È Ê Ë Ē Ĕ Ė Ę Ě Ĺ Ļ Ľ Ŀ Ł Ź Ż Ž</code></li>
+            <li><strong>P Class (Upper Round/Bowl):</strong><br><code>P R B Ŕ Ŗ Ř</code></li>
+            <li><strong>A Class (Right Diagonal):</strong><br><code>A À Á Â Ã Ä Å Æ Ā Ă Ą</code></li>
+            <li><strong>V Class (Right Steep Diagonal):</strong><br><code>V W Y Ŵ Ý Ŷ Ÿ</code></li>
+            <li><strong>T Class (Right Overhang):</strong><br><code>T Ţ Ť Ŧ Γ</code></li>
+          </ul>
+        </div>
+
+        <div class="class-group-card">
+          <h3>Lowercase Kerning Classes</h3>
+          <div class="class-subhead">Left-Side Classes (Second Glyph in a Pair)</div>
+          <ul class="class-list">
+            <li><strong>n Class (Straight Stems):</strong><br><code>n m h i j k l p r u ĥ ħ ì í î ï ĩ ī ĭ į ı ĳ ĵ ķ ĺ ļ ľ ŀ ł ń ņ ň ŕ ŗ ř ù ú û ü ũ ū ŭ ů ű ų</code></li>
+            <li><strong>o Class (Round Left):</strong><br><code>o c d e g q œ ò ó ô õ ö ø ō ŏ ő ć ĉ ċ č ç ď đ ð è é ê ë ē ĕ ė ę ě ĝ ğ ġ ģ</code></li>
+            <li><strong>a Class (Flat/Round Mix):</strong><br><code>a à á â ã ä å æ ā ă ą</code></li>
+            <li><strong>v Class (Diagonals):</strong><br><code>v w y ŵ ý ÿ ŷ</code></li>
+            <li><strong>s Class (Unique Curves):</strong><br><code>s ś ŝ ş š ß</code></li>
+          </ul>
+
+          <div class="class-subhead">Right-Side Classes (First Glyph in a Pair)</div>
+          <ul class="class-list">
+            <li><strong>n Class (Straight Right Stems):</strong><br><code>n m h i k r ĥ ħ ì í î ï ĩ ī ĭ į ı ķ ń ņ ň ŕ ŗ ř</code></li>
+            <li><strong>o Class (Round Right):</strong><br><code>o b p e c œ ò ó ô õ ö ø ō ŏ ő è é ê ë ē ĕ ė ę ě ć ĉ ċ č ç</code></li>
+            <li><strong>d Class (Tall Ascender Stems):</strong><br><code>d l u ď đ ĺ ļ ľ ŀ ł ù ú û ü ũ ū ŭ ů ű ų</code></li>
+            <li><strong>v Class (Diagonals):</strong><br><code>v w y ŵ ý ÿ ŷ</code></li>
+            <li><strong>s Class (Unique Curves):</strong><br><code>s ś ŝ ş š ß</code></li>
+            <li><strong>f Class (Terminal Overhang):</strong><br><code>f ƒ</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="classes-footer-actions">
+        <span>Export Latin Extended kerning class definitions for FontLab 8, Glyphs 3, or FontForge</span>
+        <button class="btn btn-primary" id="exportClassesBtn">↓ EXPORT KERNING CLASSES (.JSON)</button>
+      </div>
+    </section>
+
+    <div class="proofing-workflow-note">
+      <p>
+        <strong>Recommended Kerning Workflow:</strong> Use the strings below to set and refine your kerning pairs systematically. Start with lowercase rhythm, move to uppercase, balance cap-to-lowercase transitions, and finish with full running text.
+      </p>
+      <span class="proofing-workflow-steps">1. Lowercase → 2. Uppercase → 3. Upper + Lower → 4. Text</span>
+    </div>
+
+    <section class="proofing-grid" id="proofingStringsContainer"></section>
   </main>
+
+  <footer>
+    <span>KERN//LAB — Optical &amp; Mathematical Kerning Inspector</span>
+    <span>Created by <a href="https://rdemeter.co.uk" target="_blank" rel="noopener noreferrer">Richard Demeter</a></span>
+  </footer>
 
   <!-- Inspector Modal -->
   <div class="modal-overlay" id="inspectorModal">
@@ -890,7 +1242,21 @@
       </div>
 
       <div class="modal-controls">
+        <div class="control-group" id="customPairGroup" style="display:none;">
+          <label for="customPairInput">PAIR:</label>
+          <input type="text" id="customPairInput" maxlength="2" placeholder="AV" style="width:3rem;text-align:center;font-family:monospace;font-weight:700;border:1px solid var(--border);padding:0.15rem;" />
+        </div>
+
+        <button class="btn active-toggle" id="toggleKernBtn">KERN: ON</button>
         <button class="btn" id="toggleSidebearingsBtn" style="display:none;">SHOW SIDEBEARINGS</button>
+
+        <div class="control-group" id="sizePresetGroup" style="display:none;">
+          <span>SIZE:</span>
+          <button class="preset-chip" data-size="14px">14px</button>
+          <button class="preset-chip" data-size="18px">18px</button>
+          <button class="preset-chip" data-size="36px">36px</button>
+          <button class="preset-chip" data-size="72px">72px</button>
+        </div>
 
         <div class="control-group" id="paragraphSliderGroup" style="display:none;">
           <label for="paraCountSlider">PARAGRAPHS: <strong id="paraCountVal">3</strong></label>
@@ -918,7 +1284,7 @@
     <div class="modal-strip" id="modalStrip"></div>
   </div>
 
-  <!-- Export Instructions & Disclaimer Modal -->
+  <!-- Export Report Instructions & Disclaimer Modal -->
   <div class="dialog-backdrop" id="exportModal">
     <div class="dialog-box">
       <div class="dialog-header">
@@ -949,6 +1315,41 @@
       <div class="dialog-actions">
         <button class="btn" id="cancelExportBtn">CANCEL</button>
         <button class="btn btn-primary" id="confirmExportBtn">↓ DOWNLOAD .JSON REPORT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Kerning Classes Instructions & Disclaimer Modal -->
+  <div class="dialog-backdrop" id="exportClassesModal">
+    <div class="dialog-box">
+      <div class="dialog-header">
+        <h3>Export Latin Extended Kerning Classes (.JSON)</h3>
+        <button class="btn" id="closeExportClassesModalBtn">✕</button>
+      </div>
+
+      <div class="app-guide-grid">
+        <div class="app-guide-card">
+          <h4>FontLab 8</h4>
+          <p>Open <strong>Window → Panels → Classes</strong> (or Scripting Panel), load the exported <code>.json</code> file in Python, and assign <code>leftClasses</code> and <code>rightClasses</code> to your font's kerning groups (filtering for glyphs present in your font).</p>
+        </div>
+        <div class="app-guide-card">
+          <h4>Glyphs 3</h4>
+          <p>Open <strong>Window → Macro Panel</strong>, parse the <code>.json</code> file in Python, and loop over each glyph to set <code>glyph.leftKerningGroup</code> and <code>glyph.rightKerningGroup</code> from <code>uppercase</code> and <code>lowercase</code>.</p>
+        </div>
+        <div class="app-guide-card">
+          <h4>FontForge</h4>
+          <p>Open <strong>File → Execute Script</strong> (Python), read the <code>.json</code> class lists, and pass them into your GPOS pair-positioning subtable via <code>font.addKerningClass()</code>.</p>
+        </div>
+      </div>
+
+      <div class="warning-banner">
+        <strong>Recommendation &amp; Backup Notice</strong>
+        These classes are a recommended Latin Extended starting point—always review and adjust them for your typeface's proportions. We are not responsible for any overwritten groups or data loss; please create a backup of your project file before importing.
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn" id="cancelExportClassesBtn">CANCEL</button>
+        <button class="btn btn-primary" id="confirmExportClassesBtn">↓ DOWNLOAD CLASSES (.JSON)</button>
       </div>
     </div>
   </div>
@@ -1150,11 +1551,14 @@
       showGreek: true,
       errorsOnly: false,
       evaluatedPairs: [],
+      allFontPairs: [],
       modal: {
         isOpen: false,
         mode: "pair",
         activePairIndex: 0,
+        customPairItem: null,
         activeSpecimen: null,
+        kernEnabled: true,
         showSidebearings: false,
         paraCount: 3,
         zoom: 1,
@@ -1232,12 +1636,199 @@
       return { lsb, rsb, adv: Math.round(adv) };
     }
 
+    function getCoverageIndex(coverage, glyphId) {
+      if (!coverage) return -1;
+      if (coverage.format === 1 && Array.isArray(coverage.glyphs)) {
+        return coverage.glyphs.indexOf(glyphId);
+      }
+      if (coverage.format === 2 && Array.isArray(coverage.ranges)) {
+        for (let i = 0; i < coverage.ranges.length; i++) {
+          const r = coverage.ranges[i];
+          if (glyphId >= r.start && glyphId <= r.end) {
+            return r.index + (glyphId - r.start);
+          }
+        }
+      }
+      return -1;
+    }
+
+    function getClassDefValue(classDef, glyphId) {
+      if (!classDef) return 0;
+      if (classDef.format === 1) {
+        const idx = glyphId - classDef.startGlyph;
+        if (idx >= 0 && idx < classDef.classes.length) return classDef.classes[idx];
+      } else if (classDef.format === 2 && Array.isArray(classDef.ranges)) {
+        for (let i = 0; i < classDef.ranges.length; i++) {
+          const r = classDef.ranges[i];
+          if (glyphId >= r.start && glyphId <= r.end) return r.classId;
+        }
+      }
+      return 0;
+    }
+
+    function getGposKerning(g1, g2) {
+      if (!state.otFont || !g1 || !g2) return { kern: 0, side: "none", source: "none" };
+      const gpos = state.otFont.tables && state.otFont.tables.gpos;
+      if (gpos && Array.isArray(gpos.lookups)) {
+        for (let i = 0; i < gpos.lookups.length; i++) {
+          let lookup = gpos.lookups[i];
+          let subtables = lookup.subtables || [];
+          if (lookup.lookupType === 9) {
+            subtables = subtables.filter((s) => s.extensionLookupType === 2).map((s) => s.extension);
+          } else if (lookup.lookupType !== 2) {
+            continue;
+          }
+          for (let j = 0; j < subtables.length; j++) {
+            const st = subtables[j];
+            if (!st) continue;
+            const covIdx = getCoverageIndex(st.coverage, g1.index);
+            if (covIdx < 0) continue;
+
+            if (st.posFormat === 1 && st.pairSets && st.pairSets[covIdx]) {
+              const pairSet = st.pairSets[covIdx];
+              for (let k = 0; k < pairSet.length; k++) {
+                if (pairSet[k].secondGlyph === g2.index) {
+                  const v1 = pairSet[k].value1?.xAdvance || 0;
+                  const v2 = pairSet[k].value2?.xPlacement || 0;
+                  const side = v1 && v2 ? "both" : v1 ? "left" : v2 ? "right" : "none";
+                  return { kern: v1 + v2, side, source: "GPOS" };
+                }
+              }
+            } else if (st.posFormat === 2 && st.classRecords) {
+              const c1 = getClassDefValue(st.classDef1, g1.index);
+              const c2 = getClassDefValue(st.classDef2, g2.index);
+              const rec = st.classRecords[c1] && st.classRecords[c1][c2];
+              if (rec) {
+                const v1 = rec.value1?.xAdvance || 0;
+                const v2 = rec.value2?.xPlacement || 0;
+                if (v1 !== 0 || v2 !== 0) {
+                  const side = v1 && v2 ? "both" : v1 ? "left" : "right";
+                  return { kern: v1 + v2, side, source: "GPOS" };
+                }
+              }
+            }
+          }
+        }
+      }
+      const legacy = state.otFont.getKerningValue(g1, g2);
+      if (legacy !== 0) {
+        return { kern: legacy, side: "left", source: "kern" };
+      }
+      return { kern: 0, side: "none", source: "none" };
+    }
+
+    function extractAllFontKerningPairs() {
+      const results = [];
+      if (!state.otFont) return results;
+      const seen = new Set();
+      const upm = state.otFont.unitsPerEm || 1000;
+      const MAX_PAIRS = 600;
+
+      const glyphToChar = (gid) => {
+        const g = state.otFont.glyphs.get(gid);
+        return g && g.unicode ? String.fromCodePoint(g.unicode) : null;
+      };
+
+      const addPair = (gid1, gid2, v1, v2, source) => {
+        if (results.length >= MAX_PAIRS) return;
+        if (v1 === 0 && v2 === 0) return;
+        const ch1 = glyphToChar(gid1);
+        const ch2 = glyphToChar(gid2);
+        if (!ch1 || !ch2) return;
+        const pairStr = ch1 + ch2;
+        if (seen.has(pairStr)) return;
+        seen.add(pairStr);
+        const norm = Math.round(((v1 + v2) / upm) * 1000);
+        const side = v1 && v2 ? "both" : v1 ? "left" : "right";
+        results.push({
+          pair: pairStr,
+          categoryId: "all-font",
+          supported: true,
+          kernValue: norm,
+          kernSide: side,
+          kernSource: source,
+          isError: Math.abs(norm) > 220,
+          reason: `${source} (${side}): ${norm} u`
+        });
+      };
+
+      const gpos = state.otFont.tables && state.otFont.tables.gpos;
+      if (gpos && Array.isArray(gpos.lookups)) {
+        for (const lookup of gpos.lookups) {
+          let subtables = lookup.subtables || [];
+          if (lookup.lookupType === 9) {
+            subtables = subtables.filter((s) => s.extensionLookupType === 2).map((s) => s.extension);
+          } else if (lookup.lookupType !== 2) {
+            continue;
+          }
+          for (const st of subtables) {
+            if (!st) continue;
+            if (st.posFormat === 1 && st.coverage && st.pairSets) {
+              const glyphs1 = st.coverage.glyphs || [];
+              for (let i = 0; i < glyphs1.length; i++) {
+                const pSet = st.pairSets[i] || [];
+                for (const rec of pSet) {
+                  addPair(glyphs1[i], rec.secondGlyph, rec.value1?.xAdvance || 0, rec.value2?.xPlacement || 0, "GPOS");
+                  if (results.length >= MAX_PAIRS) return results;
+                }
+              }
+            } else if (st.posFormat === 2 && st.classRecords) {
+              const class1Glyphs = {};
+              const class2Glyphs = {};
+              const numGlyphs = state.otFont.numGlyphs || 0;
+              for (let gid = 0; gid < numGlyphs; gid++) {
+                if (!glyphToChar(gid)) continue;
+                const c1 = getClassDefValue(st.classDef1, gid);
+                const c2 = getClassDefValue(st.classDef2, gid);
+                if (!class1Glyphs[c1]) class1Glyphs[c1] = [];
+                if (!class2Glyphs[c2]) class2Glyphs[c2] = [];
+                class1Glyphs[c1].push(gid);
+                class2Glyphs[c2].push(gid);
+              }
+              for (let c1 = 0; c1 < st.classRecords.length; c1++) {
+                const row = st.classRecords[c1];
+                const g1List = class1Glyphs[c1];
+                if (!row || !g1List) continue;
+                for (let c2 = 0; c2 < row.length; c2++) {
+                  const rec = row[c2];
+                  const g2List = class2Glyphs[c2];
+                  if (!rec || !g2List) continue;
+                  const v1 = rec.value1?.xAdvance || 0;
+                  const v2 = rec.value2?.xPlacement || 0;
+                  if (v1 === 0 && v2 === 0) continue;
+                  for (const gid1 of g1List) {
+                    for (const gid2 of g2List) {
+                      addPair(gid1, gid2, v1, v2, "GPOS");
+                      if (results.length >= MAX_PAIRS) return results;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      if (state.otFont.kerningPairs) {
+        for (const [key, val] of Object.entries(state.otFont.kerningPairs)) {
+          if (val === 0) continue;
+          const [g1, g2] = key.split(",").map(Number);
+          addPair(g1, g2, val, 0, "kern");
+          if (results.length >= MAX_PAIRS) return results;
+        }
+      }
+
+      return results;
+    }
+
     function evaluatePair(pairStr, categoryId) {
       const c1 = pairStr[0];
       const c2 = pairStr[1];
       const supported = isCharSupported(c1) && isCharSupported(c2);
 
       let kernValue = 0;
+      let kernSide = "none";
+      let kernSource = "none";
       let isError = false;
       let reason = "Balanced";
 
@@ -1248,19 +1839,29 @@
       } else if (state.otFont) {
         const g1 = state.otFont.charToGlyph(c1);
         const g2 = state.otFont.charToGlyph(c2);
-        kernValue = state.otFont.getKerningValue(g1, g2);
+        const gposRes = getGposKerning(g1, g2);
+        kernValue = gposRes.kern;
+        kernSide = gposRes.side;
+        kernSource = gposRes.source;
 
         const upm = state.otFont.unitsPerEm || 1000;
         const normalizedKern = Math.round((kernValue / upm) * 1000);
 
-        if (tightExpected.test(pairStr) && normalizedKern === 0) {
+        const sb1 = getGlyphSidebearings(c1);
+        const sb2 = getGlyphSidebearings(c2);
+        const netGap = sb1 && sb2 ? sb1.rsb + sb2.lsb + normalizedKern : 0;
+
+        if (sb1 && sb2 && netGap < -40) {
           isError = true;
-          reason = "Zero kern on diagonal/overhang pair";
+          reason = `TOO CLOSE — Collision / tight overlap (${netGap} u)`;
+        } else if (tightExpected.test(pairStr) && normalizedKern === 0 && netGap > 80) {
+          isError = true;
+          reason = `TOO FAR — Wide optical gap (${netGap} u, 0 kern)`;
         } else if (Math.abs(normalizedKern) > 220) {
           isError = true;
-          reason = "Extreme kern value (" + normalizedKern + ")";
+          reason = `EXTREME KERN — Unusually large adjustment (${normalizedKern} u)`;
         } else {
-          reason = normalizedKern !== 0 ? `Kern: ${normalizedKern}` : "No kern needed";
+          reason = normalizedKern !== 0 ? `${kernSource} (${kernSide}): ${normalizedKern}` : "No kern needed";
         }
         kernValue = normalizedKern;
       } else {
@@ -1268,10 +1869,11 @@
         if (demoAnomalies.has(pairStr)) {
           isError = true;
           kernValue = 0;
-          reason = "Optical gap detected (0 u)";
+          reason = "TOO FAR — Optical gap detected (0 u)";
         } else if (tightExpected.test(pairStr)) {
           kernValue = -65;
-          reason = "Kern: -65";
+          kernSide = "left";
+          reason = "Kern (left): -65";
         }
       }
 
@@ -1280,6 +1882,8 @@
         categoryId,
         supported,
         kernValue,
+        kernSide,
+        kernSource,
         isError,
         reason
       };
@@ -1299,6 +1903,7 @@
           });
         });
       });
+      state.allFontPairs = extractAllFontKerningPairs();
     }
 
     function formatTextWithMissingAndErrors(text) {
@@ -1422,6 +2027,42 @@
 
         pairsContainer.appendChild(grid);
       });
+
+      if (state.otFont) {
+        const allSectionHeader = document.createElement("div");
+        allSectionHeader.className = "section-header";
+        allSectionHeader.innerHTML = `
+          <h2>08 / All Font Kerning Pairs</h2>
+          <span class="section-meta">Showing ${state.allFontPairs.length} extracted pairs from loaded font</span>
+        `;
+        pairsContainer.appendChild(allSectionHeader);
+
+        if (state.allFontPairs.length > 0) {
+          const allGrid = document.createElement("div");
+          allGrid.className = "pairs-grid";
+          state.allFontPairs.forEach((item) => {
+            const card = document.createElement("div");
+            card.className = "pair-card";
+            if (item.isError) card.classList.add("error");
+            card.title = item.reason;
+            card.innerHTML = `
+              <div class="pair-glyphs">${escapeHtml(item.pair)}</div>
+              <div class="pair-meta">
+                <span>${escapeHtml(item.pair)}</span>
+                <span>${item.kernValue > 0 ? "+" + item.kernValue : item.kernValue}</span>
+              </div>
+            `;
+            card.addEventListener("click", () => openCustomPairModal(item));
+            allGrid.appendChild(card);
+          });
+          pairsContainer.appendChild(allGrid);
+        } else {
+          const emptyNote = document.createElement("p");
+          emptyNote.style.cssText = "font-family:monospace;font-size:0.85rem;color:var(--ink-muted);padding:1rem 0;";
+          emptyNote.textContent = "No explicit GPOS or kern table pairs found in this font.";
+          pairsContainer.appendChild(emptyNote);
+        }
+      }
     }
 
     const modal = document.getElementById("inspectorModal");
@@ -1433,6 +2074,10 @@
     const paraCountVal = document.getElementById("paraCountVal");
     const presetBar = document.getElementById("presetBar");
     const toggleSidebearingsBtn = document.getElementById("toggleSidebearingsBtn");
+    const toggleKernBtn = document.getElementById("toggleKernBtn");
+    const customPairGroup = document.getElementById("customPairGroup");
+    const customPairInput = document.getElementById("customPairInput");
+    const sizePresetGroup = document.getElementById("sizePresetGroup");
     const modalHint = document.getElementById("modalHint");
 
     function buildPresetBar() {
@@ -1458,7 +2103,6 @@
     }
     buildPresetBar();
 
-    // Caret preservation helpers for live-highlighted contenteditable
     function getCaretOffset(el) {
       const sel = window.getSelection();
       if (!sel || sel.rangeCount === 0) return 0;
@@ -1510,10 +2154,29 @@
       state.modal.isOpen = true;
       state.modal.mode = "pair";
       state.modal.activePairIndex = index;
+      state.modal.customPairItem = null;
       paraSliderGroup.style.display = "none";
+      sizePresetGroup.style.display = "none";
+      customPairGroup.style.display = "flex";
       presetBar.classList.remove("visible");
       toggleSidebearingsBtn.style.display = "inline-flex";
       modalHint.textContent = "Scroll wheel to Zoom • Click & drag to Pan • ← / → to switch pairs";
+      resetModalTransform();
+      renderModalContent();
+      modal.classList.add("open");
+    }
+
+    function openCustomPairModal(item) {
+      state.modal.isOpen = true;
+      state.modal.mode = "pair";
+      state.modal.customPairItem = item;
+      paraSliderGroup.style.display = "none";
+      sizePresetGroup.style.display = "none";
+      customPairGroup.style.display = "flex";
+      customPairInput.value = item.pair;
+      presetBar.classList.remove("visible");
+      toggleSidebearingsBtn.style.display = "inline-flex";
+      modalHint.textContent = "Scroll wheel to Zoom • Click & drag to Pan";
       resetModalTransform();
       renderModalContent();
       modal.classList.add("open");
@@ -1523,10 +2186,15 @@
       state.modal.isOpen = true;
       state.modal.mode = "specimen";
       state.modal.activeSpecimen = specimen;
+      state.modal.customPairItem = null;
       paraSliderGroup.style.display = specimen.type === "paragraph" ? "flex" : "none";
-      presetBar.classList.add("visible");
+      sizePresetGroup.style.display = "flex";
+      customPairGroup.style.display = "none";
+      presetBar.classList.toggle("visible", !specimen.readonly);
       toggleSidebearingsBtn.style.display = "none";
-      modalHint.textContent = "Click text to edit directly • Scroll wheel to Zoom • Drag background to Pan";
+      modalHint.textContent = specimen.readonly
+        ? "Read-only proofing view • Scroll wheel to Zoom • Drag background to Pan"
+        : "Click text to edit directly • Scroll wheel to Zoom • Drag background to Pan";
       paraCountSlider.value = state.modal.paraCount;
       paraCountVal.textContent = state.modal.paraCount;
       presetBar.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
@@ -1536,11 +2204,15 @@
     }
 
     function renderModalContent() {
+      modalCanvasContent.classList.toggle("kern-off", !state.modal.kernEnabled);
+      toggleKernBtn.classList.toggle("active-toggle", state.modal.kernEnabled);
+      toggleKernBtn.textContent = state.modal.kernEnabled ? "KERN: ON" : "KERN: OFF";
+
       modalStrip.innerHTML = "";
       state.evaluatedPairs.forEach((p, idx) => {
         const chip = document.createElement("button");
         chip.className = "strip-item";
-        if (state.modal.mode === "pair" && idx === state.modal.activePairIndex) {
+        if (state.modal.mode === "pair" && !state.modal.customPairItem && idx === state.modal.activePairIndex) {
           chip.classList.add("active");
         }
         if (p.isError && p.supported) chip.classList.add("error");
@@ -1553,7 +2225,7 @@
       });
 
       if (state.modal.mode === "pair") {
-        const item = state.evaluatedPairs[state.modal.activePairIndex];
+        const item = state.modal.customPairItem || state.evaluatedPairs[state.modal.activePairIndex];
         if (!item) return;
 
         document.getElementById("modalTitle").textContent = `PAIR: "${item.pair}" — ${item.reason.toUpperCase()}`;
@@ -1564,22 +2236,40 @@
         const c1 = item.pair[0];
         const c2 = item.pair[1];
         const sbClass = state.modal.showSidebearings ? "sb-glyph-box show-sb" : "sb-glyph-box";
+        const kernEm = state.modal.kernEnabled ? (item.kernValue / 1000) : 0;
+
+        let guidesHtml = `<div class="modal-pair-guides">`;
+        if (state.otFont) {
+          const asc = state.otFont.ascender || 800;
+          const desc = state.otFont.descender || -200;
+          const total = asc - desc || 1000;
+          const baselinePct = (asc / total) * 100;
+          const xHeight = state.otFont.tables?.os2?.sxHeight || Math.round(asc * 0.52);
+          const capHeight = state.otFont.tables?.os2?.sCapHeight || Math.round(asc * 0.72);
+          const xPct = ((asc - xHeight) / total) * 100;
+          const capPct = ((asc - capHeight) / total) * 100;
+          guidesHtml += `
+            <div class="metric-guide-line" style="top:${capPct.toFixed(1)}%"><span class="metric-guide-label">CAP</span></div>
+            <div class="metric-guide-line" style="top:${xPct.toFixed(1)}%"><span class="metric-guide-label">x-H</span></div>
+            <div class="metric-guide-line" style="top:${baselinePct.toFixed(1)}%;border-top-style:solid;"><span class="metric-guide-label">BASE</span></div>
+          `;
+        }
+        guidesHtml += `</div>`;
 
         let sbReadoutHtml = "";
         if (state.modal.showSidebearings) {
           const sb1 = getGlyphSidebearings(c1);
           const sb2 = getGlyphSidebearings(c2);
           if (sb1 && sb2) {
-            const netGap = sb1.rsb + sb2.lsb + item.kernValue;
-            const gapLabel = netGap < 0
-              ? `<strong>INTERSECTION</strong> ${Math.abs(netGap)} u (overlap)`
-              : `<strong>NET GAP</strong> ${netGap} u`;
+            const activeKern = state.modal.kernEnabled ? item.kernValue : 0;
+            const netGap = sb1.rsb + sb2.lsb + activeKern;
+            const gapLabel = netGap < 0 ? `OVERLAP: ${Math.abs(netGap)} u` : `NET GAP: ${netGap} u`;
             sbReadoutHtml = `
               <div class="sb-metrics-readout">
                 <span class="sb-metric-pill"><strong>${escapeHtml(c1)}</strong> LSB: ${sb1.lsb} | RSB: ${sb1.rsb} | Adv: ${sb1.adv}</span>
                 <span class="sb-metric-pill"><strong>${escapeHtml(c2)}</strong> LSB: ${sb2.lsb} | RSB: ${sb2.rsb} | Adv: ${sb2.adv}</span>
-                <span class="sb-metric-pill"><strong>KERN</strong> ${item.kernValue > 0 ? "+" + item.kernValue : item.kernValue} u</span>
-                <span class="sb-metric-pill">${gapLabel}</span>
+                <span class="sb-metric-pill"><strong>KERN</strong> ${activeKern > 0 ? "+" + activeKern : activeKern} u (${item.kernSide || "none"})</span>
+                <span class="sb-metric-pill"><strong>${gapLabel}</strong></span>
               </div>
             `;
           } else {
@@ -1594,23 +2284,37 @@
         modalCanvasContent.innerHTML = `
           <div style="text-align:center;">
             <div class="modal-pair-display" style="${!item.supported ? 'opacity:0.16;' : ''}">
-              <div class="modal-pair-guides"></div>
-              <span class="${sbClass}">${escapeHtml(c1)}</span><span class="${sbClass}">${escapeHtml(c2)}</span>
+              ${guidesHtml}
+              <div class="modal-pair-ghost" aria-hidden="true"><span>${escapeHtml(c1)}</span><span>${escapeHtml(c2)}</span></div>
+              <span class="${sbClass}">${escapeHtml(c1)}</span><span class="${sbClass} kern-shift-glyph" style="margin-left:${kernEm}em;">${escapeHtml(c2)}</span>
             </div>
             ${sbReadoutHtml}
           </div>
         `;
 
-        const activeChip = modalStrip.children[state.modal.activePairIndex];
-        if (activeChip) activeChip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        if (!state.modal.customPairItem) {
+          const activeChip = modalStrip.children[state.modal.activePairIndex];
+          if (activeChip) activeChip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
       } else {
         const spec = state.modal.activeSpecimen;
-        document.getElementById("modalTitle").textContent = `${spec.label} (EDITABLE)`;
+        document.getElementById("modalTitle").textContent = spec.readonly
+          ? `${spec.label} (READ-ONLY PROOF)`
+          : `${spec.label} (EDITABLE)`;
         document.getElementById("modalBadge").textContent = spec.type.toUpperCase();
 
         if (spec.type === "heading") {
           modalCanvasContent.innerHTML = `
-            <div class="modal-text-display is-heading" contenteditable="true" spellcheck="false">${formatTextWithMissingAndErrors(spec.text)}</div>
+            <div class="modal-text-display is-heading" contenteditable="true" spellcheck="false">
+              ${formatTextWithMissingAndErrors(spec.text)}
+            </div>
+          `;
+        } else if (spec.type === "proofing") {
+          const lines = spec.text.split(/\n+/).filter((l) => l.length > 0);
+          modalCanvasContent.innerHTML = `
+            <div class="modal-text-display is-paragraph" style="cursor:default;">
+              ${lines.map((p) => `<p>${formatTextWithMissingAndErrors(p)}</p>`).join("")}
+            </div>
           `;
         } else {
           const count = parseInt(state.modal.paraCount, 10);
@@ -1619,11 +2323,13 @@
             builtParas.push(spec.paragraphs[i % spec.paragraphs.length]);
           }
           modalCanvasContent.innerHTML = `
-            <div class="modal-text-display is-paragraph" contenteditable="true" spellcheck="false">${builtParas.map((p) => `<p>${formatTextWithMissingAndErrors(p)}</p>`).join("")}</div>
+            <div class="modal-text-display is-paragraph" contenteditable="true" spellcheck="false">
+              ${builtParas.map((p) => `<p>${formatTextWithMissingAndErrors(p)}</p>`).join("")}
+            </div>
           `;
         }
 
-        const editable = modalCanvasContent.querySelector(".modal-text-display");
+        const editable = !spec.readonly ? modalCanvasContent.querySelector(".modal-text-display") : null;
         if (editable) {
           editable.addEventListener("mousedown", (e) => e.stopPropagation());
           editable.addEventListener("keydown", (e) => {
@@ -1632,15 +2338,10 @@
           editable.addEventListener("input", () => {
             const offset = getCaretOffset(editable);
             if (spec.type === "heading") {
-              const raw = editable.innerText;
-              editable.innerHTML = formatTextWithMissingAndErrors(raw);
+              editable.innerHTML = formatTextWithMissingAndErrors(editable.innerText);
             } else {
-              const pEls = Array.from(editable.querySelectorAll("p"));
-              if (pEls.length > 0) {
-                editable.innerHTML = pEls.map((p) => `<p>${formatTextWithMissingAndErrors(p.innerText)}</p>`).join("");
-              } else {
-                editable.innerHTML = `<p>${formatTextWithMissingAndErrors(editable.innerText)}</p>`;
-              }
+              const lines = editable.innerText.split(/\n+/).filter((l) => l.length > 0);
+              editable.innerHTML = lines.map((l) => `<p>${formatTextWithMissingAndErrors(l)}</p>`).join("");
             }
             setCaretOffset(editable, offset);
           });
@@ -1651,6 +2352,28 @@
     toggleSidebearingsBtn.addEventListener("click", () => {
       state.modal.showSidebearings = !state.modal.showSidebearings;
       renderModalContent();
+    });
+
+    toggleKernBtn.addEventListener("click", () => {
+      state.modal.kernEnabled = !state.modal.kernEnabled;
+      renderModalContent();
+    });
+
+    customPairInput.addEventListener("input", (e) => {
+      const val = e.target.value;
+      if (val.length === 2) {
+        const evaluated = evaluatePair(val, "custom");
+        openCustomPairModal(evaluated);
+      }
+    });
+
+    sizePresetGroup.querySelectorAll(".preset-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const editable = modalCanvasContent.querySelector(".modal-text-display");
+        if (editable) {
+          editable.style.fontSize = btn.dataset.size;
+        }
+      });
     });
 
     paraCountSlider.addEventListener("input", (e) => {
@@ -1721,7 +2444,7 @@
       renderApp();
     });
 
-    // Export Modal Logic
+    // Export Audit Report Modal Logic
     const exportModal = document.getElementById("exportModal");
     document.getElementById("exportBtn").addEventListener("click", () => {
       exportModal.classList.add("open");
@@ -1766,6 +2489,146 @@
       closeExportModal();
     });
 
+    // Export Kerning Classes Modal Logic
+    const LATIN_EXTENDED_CLASSES = {
+      tool: "KERN//LAB Recommended Latin Extended Kerning Classes",
+      note: "Recommended starting baseline. Adjust classes to match your typeface's proportions and glyph set.",
+      uppercase: {
+        leftSideClasses: {
+          H_FlatStems: ["H", "B", "D", "E", "F", "I", "J", "K", "L", "M", "N", "P", "R", "Ħ", "Ĳ", "Ķ", "Ĺ", "Ļ", "Ľ", "Ŀ", "Ł", "Ń", "Ņ", "Ň", "Ŕ", "Ŗ", "Ř", "Ŧ", "Þ", "Đ", "Ð", "Ē", "Ĕ", "Ė", "Ę", "Ě", "É", "È", "Ê", "Ë", "Ì", "Í", "Î", "Ï", "Ĩ", "Ī", "Ĭ", "Į", "İ"],
+          O_RoundLeft: ["O", "C", "G", "Q", "Œ", "Ó", "Ò", "Ô", "Ö", "Õ", "Ø", "Ō", "Ŏ", "Ő", "Ć", "Ĉ", "Ċ", "Č", "Ç", "Ĝ", "Ğ", "Ġ", "Ģ"],
+          A_LeftDiagonal: ["A", "À", "Á", "Â", "Ã", "Ä", "Å", "Æ", "Ā", "Ă", "Ą"],
+          V_LeftSteepDiagonal: ["V", "W", "Y", "Ŵ", "Ý", "Ŷ", "Ÿ"],
+          U_LeftCurveStem: ["U", "Ú", "Ù", "Û", "Ü", "Ũ", "Ū", "Ŭ", "Ů", "Ű", "Ų"]
+        },
+        rightSideClasses: {
+          H_FlatStems: ["H", "I", "M", "N", "Ħ", "Ĳ", "Ì", "Í", "Î", "Ï", "Ĩ", "Ī", "Ĭ", "Į", "İ", "Ń", "Ņ", "Ň"],
+          O_RoundRight: ["O", "C", "D", "G", "Q", "Œ", "Ó", "Ò", "Ô", "Ö", "Õ", "Ø", "Ō", "Ŏ", "Ő", "Ć", "Ĉ", "Ċ", "Č", "Ç", "Ď", "Đ", "Ð", "Ĝ", "Ğ", "Ġ", "Ģ"],
+          E_OpenArms: ["E", "F", "L", "Z", "É", "È", "Ê", "Ë", "Ē", "Ĕ", "Ė", "Ę", "Ě", "Ĺ", "Ļ", "Ľ", "Ŀ", "Ł", "Ź", "Ż", "Ž"],
+          P_UpperRoundBowl: ["P", "R", "B", "Ŕ", "Ŗ", "Ř"],
+          A_RightDiagonal: ["A", "À", "Á", "Â", "Ã", "Ä", "Å", "Æ", "Ā", "Ă", "Ą"],
+          V_RightSteepDiagonal: ["V", "W", "Y", "Ŵ", "Ý", "Ŷ", "Ÿ"],
+          T_RightOverhang: ["T", "Ţ", "Ť", "Ŧ", "Γ"]
+        }
+      },
+      lowercase: {
+        leftSideClasses: {
+          n_StraightStems: ["n", "m", "h", "i", "j", "k", "l", "p", "r", "u", "ĥ", "ħ", "ì", "í", "î", "ï", "ĩ", "ī", "ĭ", "į", "ı", "ĳ", "ĵ", "ķ", "ĺ", "ļ", "ľ", "ŀ", "ł", "ń", "ņ", "ň", "ŕ", "ŗ", "ř", "ù", "ú", "û", "ü", "ũ", "ū", "ŭ", "ů", "ű", "ų"],
+          o_RoundLeft: ["o", "c", "d", "e", "g", "q", "œ", "ò", "ó", "ô", "õ", "ö", "ø", "ō", "ŏ", "ő", "ć", "ĉ", "ċ", "č", "ç", "ď", "đ", "ð", "è", "é", "ê", "ë", "ē", "ĕ", "ė", "ę", "ě", "ĝ", "ğ", "ġ", "ģ"],
+          a_FlatRoundMix: ["a", "à", "á", "â", "ã", "ä", "å", "æ", "ā", "ă", "ą"],
+          v_Diagonals: ["v", "w", "y", "ŵ", "ý", "ÿ", "ŷ"],
+          s_UniqueCurves: ["s", "ś", "ŝ", "ş", "š", "ß"]
+        },
+        rightSideClasses: {
+          n_StraightRightStems: ["n", "m", "h", "i", "k", "r", "ĥ", "ħ", "ì", "í", "î", "ï", "ĩ", "ī", "ĭ", "į", "ı", "ķ", "ń", "ņ", "ň", "ŕ", "ŗ", "ř"],
+          o_RoundRight: ["o", "b", "p", "e", "c", "œ", "ò", "ó", "ô", "õ", "ö", "ø", "ō", "ŏ", "ő", "è", "é", "ê", "ë", "ē", "ĕ", "ė", "ę", "ě", "ć", "ĉ", "ċ", "č", "ç"],
+          d_TallAscenderStems: ["d", "l", "u", "ď", "đ", "ĺ", "ļ", "ľ", "ŀ", "ł", "ù", "ú", "û", "ü", "ũ", "ū", "ŭ", "ů", "ű", "ų"],
+          v_Diagonals: ["v", "w", "y", "ŵ", "ý", "ÿ", "ŷ"],
+          s_UniqueCurves: ["s", "ś", "ŝ", "ş", "š", "ß"],
+          f_TerminalOverhang: ["f", "ƒ"]
+        }
+      }
+    };
+
+    const exportClassesModal = document.getElementById("exportClassesModal");
+    document.getElementById("exportClassesBtn").addEventListener("click", () => {
+      exportClassesModal.classList.add("open");
+    });
+
+    function closeExportClassesModal() {
+      exportClassesModal.classList.remove("open");
+    }
+
+    document.getElementById("closeExportClassesModalBtn").addEventListener("click", closeExportClassesModal);
+    document.getElementById("cancelExportClassesBtn").addEventListener("click", closeExportClassesModal);
+
+    document.getElementById("confirmExportClassesBtn").addEventListener("click", () => {
+      const payload = {
+        ...LATIN_EXTENDED_CLASSES,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "latin_extended_kerning_classes.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      closeExportClassesModal();
+    });
+
+    const PROOFING_BLOCKS = [
+      {
+        title: "Lowercase Class-Based Kerning String",
+        desc: "Tests lowercase diagonal, round, and overhanging pairs in 'nn' context",
+        text: "nnxf nnfn nngv nnnp nnna nndt nnvt nnvv nnzf nnoa nndo nnob nnvæ nndn nnnn nnon nnvn nnnb nnan nnfo nnno nnxs nnas nndv nnof nnvf nnnv nnjo nnds nnao nngf nnxx nndb nnvb nnab nnaf nnap nnop nnjn nnqv nnaz nntn nnoo nnøx"
+      },
+      {
+        title: "Uppercase Class-Based Kerning String",
+        desc: "Tests uppercase pairs in 'HH' context without repeating unnecessary glyphs",
+        text: "HHTA HHVA HHLY HHLV HHAT HHPA HHYA HHAV HHWA HHFA HHLW HHUA HHOX HHKO HHLO HHDY HHDA HHRT HHDV HHLU HHBY HHYC HHXO HHVO HHOA HHRW HHAC HHDW HHXC HHAQ HHJA HHTC HHTO HHGY HHSY HHTG HHFJ HHGW HHYS HHSA HHDX HHST HHLG HHCA HHTT HHTJ HHWG HHDT HHSV HHKQ HHCY HHTS HHXT HHQV HHDJ HHGV HHPX HHSW HHFS HHFO HHEG HHWJ HHEC HHRA HHBX HHBO HHSS HHZO HHOZ HHVS HHFG HHCT HHOO HHLA HHAS HHCQ HHDZ HHAA HHBC HHCS HHYW HHPT HHFC HHUJ HHEY HHNA HHBG HHZA HHZZ HHPV HHTX HHFZ HHCC HHAJ HHYT HHYZ HHKØ HHSG HHBJ HHGZ HHSX HHCU HHES HHØX HHPZ HHTZ HHCW HHEV HHWX HHZC HHCG HHCZ HHQZ HHVV HHCX HHQU HHCJ HHTM HHWT HHZQ HHSO HHØY HHKX HHÐY HHEW HHLJ HHSQ HHDM HHEX HHVZ HHKJ HHWZ HHQJ HHRJ HHÐA HHLS HHXU HHPM HHBZ HHMY HHDS HHGX HHOS HHLŒ HHVT HHSZ HHXJ HHET HHZY HHÐV HHMT HHMV HHNO HHPÆ HHSJ HHTI HHBQ HHØA HHOD HHUZ HHFY HHNC HHUX HHZJ HHŁT HHOL HHPS HHŁV HHŁY HHŁW HHFX HHNG HHOI HHXS HHBS HHGU HHLX HHZX HHAØ HHOF HHZS HHSI HHBM HHFM HHPD HHPL HHQS HHRX HHRZ HHDI HHOR HHOU HHWM HHWV HHDL HHSM HHEA HHDU HHIO HHJX HHOH HHRS HHGI HHOM HHOP HHDD HHFW HHGR HHJO HHPO HHŁU HHVM HHZT HHDB HHGJ HHOB HHON HHBL HHNJ HHSU HHTH HHBR HHEJ HHIT HHTL HHII HHMC HHNT HHOE HHXX HHYM HHØV HHDE HHDR HHUG HHUM HHUS HHGM HHHI HHIB HHIG HHKÅ HHOK HHPH HHBD HHDN HHEZ HHHO HHIC HHMW HHPP HHUT HHMG HHPE HHUO HHZU HHBI HHIJ HHKI HHKZ HHNI HHRŒ HHAF HHDP HHLP HHMO HHVW HHSH HHPC HHTE HHDF HHIS HHPG HHPI HHEU HHIX HHZW HHCH HHGE HHQL HHIH HHIN HHIZ HHSP HHUC"
+      },
+      {
+        title: "Uppercase + Lowercase Class-Based Kerning String",
+        desc: "Tests cap-to-lowercase transitions in 'HH...nn' context",
+        text: "HHTann HHVann HHTonn HHYann HHTenn HHYonn HHWann HHVonn HHTynn HHTrnn HHTunn HHYenn HHVenn HHTwnn HHWenn HHTsnn HHFann HHVunn HHYunn HHWonn HHPann HHAvnn HHWrnn HHAynn HHAwnn HHFenn HHFonn HHPenn HHTinn HHPonn HHVynn HHVinn HHWynn HHYinn HHKynn HHTcnn HHKonn HHWunn HHLynn HHVrnn HHPsnn HHFrnn HHFunn HHKwnn HHWinn HHKenn HHAtnn HHYvnn HHKunn HHKvnn HHXenn HHFynn HHAunn HHPunn HHYpnn HHRonn HHKann HHYqnn HHWvnn HHFinn HHRenn HHRunn HHTgnn HHYgnn HHTznn HHAcnn HHTvnn HHAonn HHRynn HHAqnn HHAenn HHTjnn HHLunn HHYdnn HHTmnn HHAdnn HHRann HHTdnn HHXynn HHYsnn HHLvnn HHLwnn HHYcnn HHTxnn HHTqnn HHVgnn HHTpnn HHYwnn HHLonn HHWgnn HHVjnn HHLenn HHVqnn HHAfnn HHVcnn HHYmnn HHWdnn HHYrnn HHYznn HHTnnn HHPynn HHVdnn HHVsnn HHXonn HHYxnn HHThnn HHWænn HHLtnn HHVznn HHWmnn HHWqnn HHVmnn HHWcnn HHYnnn HHCynn HHWsnn HHEynn HHEvnn HHYjnn HHYynn HHAgnn HHVpnn HHYtnn HHFsnn HHVnnn HHWnnn HHYœnn HHConn HHTœnn HHWpnn HHVœnn HHFgnn HHWjnn HHXann HHEwnn HHSwnn HHWznn HHZonn HHBynn HHFjnn HHZenn HHJann HHLann HHFqnn HHTtnn HHVxnn HHXvnn HHOann HHFdnn HHFznn HHPdnn HHPœnn HHTønn HHFmnn HHZann HHStnn HHVvnn HHXunn HHXwnn HHYønn HHEcnn HHKtnn HHPcnn HHVønn HHDann HHEonn HHFcnn HHGynn HHWxnn HHSynn HHVwnn HHUann HHFvnn HHWønn HHEunn HHFwnn HHVtnn HHYfnn HHZynn HHFxnn HHCann HHEqnn HHWhnn HHFtnn HHKgnn HHCvnn HHTlnn HHLcnn HHRcnn HHCwnn HHCenn HHGvnn HHPtnn HHPgnn HHRdnn HHSvnn HHTfnn HHEenn HHVlnn HHWtnn HHVfnn HHOxnn HHPrnn HHZunn HHAann HHCunn HHFnnn HHLdnn HHDenn HHYbnn HHYlnn HHFpnn HHCtnn HHEann HHSann HHXcnn HHCqnn HHRvnn HHNann HHKcnn HHOznn HHFønn HHPinn HHPqnn HHXdnn HHKqnn HHPxnn HHBann HHEtnn HHJenn HHXtnn HHCcnn HHLfnn HHPnnn HHPznn HHZwnn HHEgnn HHPønn HHTbnn HHUznn HHKsnn HHLgnn HHLqnn HHVhnn HHKdnn HHTknn HHXqnn HHZvnn HHGwnn HHJonn HHNonn HHPfnn HHQann HHUxnn HHPwnn HHGtnn HHNenn HHRqnn HHEznn HHWlnn HHNunn HHRgnn HHSenn HHSqnn HHSunn HHVbnn HHRwnn HHScnn HHUpnn HHBunn HHDznn HHVknn HHZcnn HHJunn HHYhnn HHBlnn HHKfnn HHUmnn HHWfnn HHBjnn HHBvnn HHSxnn HHWwnn HHXgnn HHYknn HHZqnn HHCxnn HHCznn HHDxnn HHEfnn HHUgnn HHBxnn HHCdnn HHAjnn HHFfnn HHKrnn HHUnnn HHJznn HHSznn HHZdnn HHQxnn HHAsnn HHQznn HHSonn HHZgnn HHBwnn HHZznn HHUrnn HHXsnn HHCgnn HHHann HHMynn HHRtnn HHRxnn HHRsnn HHAbnn HHCfnn HHEjnn HHHynn HHOynn HHUdnn HHCsnn HHHonn HHKinn HHPvnn HHBznn HHIcnn HHJxnn HHOjnn HHWknn HHZtnn HHZxnn HHGznn HHNinn HHAœnn HHBenn HHBsnn HHGann HHHenn HHIdnn HHKznn HHWbnn HHPjnn HHSfnn HHBonn HHBtnn HHJinn HHKxnn HHLœnn HHPlnn HHApnn HHEsnn HHHunn HHIann HHObnn HHQunn HHRznn HHMonn HHSdnn HHSsnn HHDjnn HHMann HHIqnn HHIwnn HHMunn HHOhnn HHPhnn HHZsnn HHBinn HHSpnn HHOwnn HHSgnn HHXznn HHZinn HHZpnn HHIjnn HHJsnn HHIvnn HHOlnn HHXrnn HHZmnn HHFlnn HHMenn HHZfnn HHUenn HHXfnn HHZrnn HHOtnn HHOrnn HHRinn HHZnnn HHClnn HHDunn HHGfnn HHLjnn HHXmnn HHXnnn HHCrnn HHDonn HHJjnn HHOpnn HHQjnn HHDynn HHIenn HHIgnn HHIonn HHMcnn HHOknn HHGxnn HHKjnn HHKnnn HHLsnn HHOfnn HHOsnn HHSjnn HHHinn HHLinn HHOnnn HHBgnn HHOunn HHOgnn"
+      },
+      {
+        title: "Kerning Proofing Text, Pangrams & Diacritics",
+        desc: "Full running copy with punctuation, numerals, and multilingual diacritics for final optical proofing",
+        text: `We Viewed A Very Wide Avenue Today. The Typical Yellow Taxicab Was Waiting Quietly By The Old Wall, Avoiding The Heavy Afternoon Traffic. Paving The Walkway Required Extra Effort, But Flying Into The Valley Always Yields A Beautiful View Of Our Vast Landscape. Quick Brown Foxes Jump Over Lazy Dogs Regularly.\n\nThe quick brown fox jumps over the lazy dog. $123.45! €678,90?\nVictor jagt zwölf Boxkämpfer quer über den großen Sylter Deich.\nVoix ambiguë d’un cœur qui au zéphyr préfère les jattes de kiwi. Jovencillo emponzoñado de whisky: ¡qué figurota exhibe! Książęcych spóźnień czułość. Příliš žluťoučký kůň úpěl ďábelské ódy.\nLorem ipsum dolor sit amet, consectetur\n\nAVATAR ÅNGSTRÖM ŁÓDŹ GDAŃSK ŻÓŁĆ ČERNÝ ŠŤASTNÝ\nTÝDEN VĂCĂREȘTI ȚĂRAN DŽEM ĽUDMILA ŇÁKÝ ŘEŘICHA\nŮŽLABINA ŐRÜLT ŰRHAJÓS ĐẶNG NGUYỄN\n\n“Á” ‘É’ „Ä“ »Ö« «Ü» (Å) [Ø] {Æ} /Ý\\ Š ¿Qué? ¡Año! L’âme, D’où, J’ai, T’es, 1990–2026 • §14 ¶3 № 7\n\n«L’élève Noël a déjà acheté des œufs et du café à 14,50 € près du théâtre!» ¡Qué día tan extraño para el niño Ñoño y su güiro en Bogotá! „Zwölf Boxkämpfer jagen Viktor quer über den großen Sylter Deich“, rief Änne öfter. Zażółć gęślą jaźń i pójdźże do Łodzi oraz Gdańska, gdzie żółty żubr pije chłodną wodę. Příliš žluťoučký kůň úpěl ďábelské ódy u řeky Vltavy, zatímco šťastný slovenský ďateľ v Tatrách obhrýzal čerstvú kôru a mĺkvo hľadel na Váhu. Árvíztűrő tükörfúrógép dübörög az őrült űrhajós mellett, míg a muzicologul român în bej vânduse whisky și tequila la un preț fix în Văcărești. På Øresund spiste Åse blåbærsyltetøy og rømmegrøt, og í Reykjavík horfði Þórður á sjóræningja og æðarfugla við hæðina. İstanbul’da genç öğretmen Çağrı Bey, Şişli’deki dükkândan üzüm ve fıstık aldı; tuo tarpu ąžuolas ir žąsis Lietuvoje bei šķēres Latvijoje laukė pavasario, o Nguyễn Ái Quốc ở Đắk Lắk thưởng thức phở bò nóng hổi và bánh cuốn!\n\n«L’HÔTEL D’ÉTÉ À ORLÉANS» — ¡LA CIGÜEÑA Y EL PINGÜINO DE MADRID! „GROẞE ÜBUNG FÜR ÖL-ÄPFEL IN KÖLN“ — W ŁODZI I GDAŃSKU ŻÓŁĆ ORAZ ŹDŹBŁO TWORZĄ TRUDNE PARY. ČERNÝ ŘEZNÍK ŠŤASTNĚ VAŘIL V ŮŽLABINĚ, A ĽUDMILA V ŽILINE HĽADALA ŤAŽKÝ KĽÚČ OD DVERÍ. ŐRÜLT ŰRHAJÓS ÉS ÁRVÍZTŰRŐ TÜKÖRFÚRÓGÉP; ȘI ÎN CONSTANȚA VÂNTUL SUFLĂ TARE! ÅNGSTRÖM, ØRESUND, BLÅBÆR OG ÞJÓÐVELDIÐ ÍSLAND — İSTANBUL’DA ŞEHİR VE ÖĞRENCİ HAYATI, ĄŽUOLAS BEI ŠĶĒRES RĪGĀ, VÀ ĐẶNG VĂN LÂM Ở TRƯỜNG SA (1998–2026) [№ 42 / §19]!`
+      }
+    ];
+
+    function renderProofingStrings() {
+      const container = document.getElementById("proofingStringsContainer");
+      if (!container) return;
+      container.innerHTML = "";
+      PROOFING_BLOCKS.forEach((block) => {
+        const card = document.createElement("div");
+        card.className = "proofing-card";
+        card.innerHTML = `
+          <div class="proofing-card-header">
+            <div>
+              <h3>${escapeHtml(block.title)}</h3>
+              <small style="color:var(--ink-muted);font-size:0.78rem;">${escapeHtml(block.desc)}</small>
+            </div>
+            <button class="btn copy-proofing-btn">COPY TEXT</button>
+          </div>
+          <div class="proofing-text">${escapeHtml(block.text)}</div>
+        `;
+        const copyBtn = card.querySelector(".copy-proofing-btn");
+        copyBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const ta = document.createElement("textarea");
+          ta.value = block.text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            copyBtn.textContent = "✓ COPIED";
+            setTimeout(() => { copyBtn.textContent = "COPY TEXT"; }, 1800);
+          } catch (err) {
+            console.warn("Copy failed:", err);
+          }
+          document.body.removeChild(ta);
+        });
+        card.addEventListener("click", () => {
+          openSpecimenModal({
+            id: "proofing-" + block.title.toLowerCase().replace(/\s+/g, "-"),
+            type: "proofing",
+            label: block.title.toUpperCase(),
+            text: block.text,
+            readonly: true
+          });
+        });
+        container.appendChild(card);
+      });
+    }
+
+    renderProofingStrings();
     renderApp();
   </script>
 </body>
