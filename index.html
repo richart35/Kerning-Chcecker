@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KERN//LAB — Optical & Mathematical Kerning Inspector</title>
+  <!-- Load opentype.js for client-side TTF/OTF/WOFF parsing -->
   <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
   <style>
     :root {
@@ -17,7 +18,9 @@
       --error: #e11d48;
       --error-bg: #fff1f2;
       --warn: #d97706;
+      --warn-bg: #fffbeb;
       --ok: #059669;
+      --accent: #2563eb;
       --user-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
@@ -36,6 +39,7 @@
       overflow-x: hidden;
     }
 
+    /* Subtle dot-grid editorial background */
     body::before {
       content: "";
       position: fixed;
@@ -114,6 +118,12 @@
 
     .btn-primary:hover {
       background: #262626;
+    }
+
+    .btn.active-toggle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
     .toggle-pill {
@@ -272,8 +282,10 @@
 
     .section-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
+      gap: 0.5rem;
       border-bottom: 2px solid var(--ink);
       padding-bottom: 0.6rem;
       margin: 3rem 0 1.25rem;
@@ -437,6 +449,7 @@
       font-weight: 700;
     }
 
+    /* Full-Window Inspector Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -472,7 +485,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 1rem;
+      gap: 0.75rem;
     }
 
     .control-group {
@@ -484,6 +497,46 @@
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 0.35rem 0.75rem;
+    }
+
+    .preset-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.5rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preset-bar.visible {
+      display: flex;
+    }
+
+    .preset-label {
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-right: 0.25rem;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 0.25rem 0.6rem;
+      font-family: monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover, .preset-chip.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
     }
 
     .modal-stage {
@@ -514,10 +567,13 @@
 
     .modal-pair-display {
       font-family: var(--user-font);
-      font-size: 22vw;
+      font-size: 20vw;
       line-height: 1;
       text-align: center;
       position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
     }
 
     .modal-pair-guides {
@@ -528,20 +584,66 @@
       pointer-events: none;
     }
 
+    .sb-glyph-box {
+      position: relative;
+      display: inline-block;
+    }
+
+    .sb-glyph-box.show-sb {
+      border-left: 1.5px solid var(--accent);
+      border-right: 1.5px solid var(--accent);
+      background: rgba(37, 99, 235, 0.04);
+    }
+
+    .sb-metrics-readout {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+    }
+
+    .sb-metric-pill strong {
+      color: var(--accent);
+    }
+
     .modal-text-display {
       font-family: var(--user-font);
       max-width: 900px;
       text-align: left;
+      outline: none;
+      padding: 1rem 1.25rem;
+      border: 1px dashed transparent;
+      cursor: text;
+      user-select: text;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .modal-text-display:hover {
+      border-color: var(--border);
+    }
+
+    .modal-text-display:focus {
+      border-color: var(--ink);
+      background: rgba(255, 255, 255, 0.85);
     }
 
     .modal-text-display.is-heading {
-      font-size: 4.5rem;
+      font-size: clamp(2.2rem, 4.5vw, 4.5rem);
       line-height: 1.12;
     }
 
-    .modal-text-display.is-paragraph p {
+    .modal-text-display.is-paragraph {
       font-size: 1.35rem;
       line-height: 1.7;
+    }
+
+    .modal-text-display.is-paragraph p {
       margin-bottom: 1.35rem;
     }
 
@@ -597,6 +699,98 @@
 
     .strip-item.missing {
       opacity: 0.16;
+    }
+
+    /* Export Dialog Overlay */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .dialog-backdrop.open {
+      display: flex;
+    }
+
+    .dialog-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: 10px 10px 0px var(--ink);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .dialog-header h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .app-guide-grid {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .app-guide-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1rem 1.25rem;
+    }
+
+    .app-guide-card h4 {
+      font-family: monospace;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    .app-guide-card p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .warning-banner {
+      border: 1.5px solid var(--warn);
+      background: var(--warn-bg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .warning-banner strong {
+      display: block;
+      font-family: monospace;
+      text-transform: uppercase;
+      color: var(--warn);
+      margin-bottom: 0.25rem;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
     }
   </style>
 </head>
@@ -680,13 +874,14 @@
 
     <div class="section-header">
       <h2>01 / Display Headings &amp; Body Paragraphs</h2>
-      <span class="section-meta">Click any specimen to open full-window zoom &amp; paragraph controls</span>
+      <span class="section-meta">Click any specimen to open full-window zoom, live editing &amp; language presets</span>
     </div>
     <section class="specimen-grid" id="specimenContainer"></section>
 
     <div id="pairsSectionsContainer"></div>
   </main>
 
+  <!-- Inspector Modal -->
   <div class="modal-overlay" id="inspectorModal">
     <div class="modal-topbar">
       <div class="modal-title-group">
@@ -695,6 +890,8 @@
       </div>
 
       <div class="modal-controls">
+        <button class="btn" id="toggleSidebearingsBtn" style="display:none;">SHOW SIDEBEARINGS</button>
+
         <div class="control-group" id="paragraphSliderGroup" style="display:none;">
           <label for="paraCountSlider">PARAGRAPHS: <strong id="paraCountVal">3</strong></label>
           <input type="range" id="paraCountSlider" min="1" max="6" value="3" />
@@ -709,12 +906,51 @@
       </div>
     </div>
 
+    <div class="preset-bar" id="presetBar">
+      <span class="preset-label">Language Presets:</span>
+    </div>
+
     <div class="modal-stage" id="modalStage">
       <div class="modal-canvas-content" id="modalCanvasContent"></div>
-      <div class="modal-hint">Scroll wheel to Zoom • Click &amp; drag to Pan</div>
+      <div class="modal-hint" id="modalHint">Scroll wheel to Zoom • Click &amp; drag to Pan</div>
     </div>
 
     <div class="modal-strip" id="modalStrip"></div>
+  </div>
+
+  <!-- Export Instructions & Disclaimer Modal -->
+  <div class="dialog-backdrop" id="exportModal">
+    <div class="dialog-box">
+      <div class="dialog-header">
+        <h3>Export Kerning Audit (.JSON)</h3>
+        <button class="btn" id="closeExportModalBtn">✕</button>
+      </div>
+
+      <div class="app-guide-grid">
+        <div class="app-guide-card">
+          <h4>FontLab 8</h4>
+          <p>Open <strong>Window → Panels → Scripting</strong> (or Python Console), load the exported <code>.json</code> file with Python's <code>json</code> module, and iterate over <code>data["pairs"]</code> to inspect or apply adjustments via <code>font.kerning</code>.</p>
+        </div>
+        <div class="app-guide-card">
+          <h4>Glyphs 3</h4>
+          <p>Open <strong>Window → Macro Panel</strong>, parse the <code>.json</code> file in Python, and use <code>Font.setKerningForPair(masterId, leftKey, rightKey, value)</code> to update or flag pairs in your active master.</p>
+        </div>
+        <div class="app-guide-card">
+          <h4>FontForge</h4>
+          <p>Run a Python script via <strong>File → Execute Script</strong> (or CLI <code>fontforge -script</code>) that reads the <code>.json</code> report and updates lookup subtables using <code>glyph.addPosSub()</code>.</p>
+        </div>
+      </div>
+
+      <div class="warning-banner">
+        <strong>Disclaimer &amp; Backup Recommendation</strong>
+        We are not responsible for any data loss, corrupted kerning tables, or unintended spacing changes to your typeface. Always create a full backup copy of your FontLab, Glyphs, or FontForge project file before importing or running scripts with this report.
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn" id="cancelExportBtn">CANCEL</button>
+        <button class="btn btn-primary" id="confirmExportBtn">↓ DOWNLOAD .JSON REPORT</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -814,6 +1050,99 @@
       }
     ];
 
+    const LANGUAGE_PRESETS = [
+      {
+        code: "EN",
+        name: "English",
+        heading: "AVATAR WAVE: TYPOGRAPHY & OPTICAL RHYTHM 1974",
+        paragraph: "Typography is two-dimensional architecture, based on experience and imagination. Diagonal pairs like AV, To, Va, We, and L’ require careful optical balance to preserve reading rhythm."
+      },
+      {
+        code: "ES",
+        name: "Spanish",
+        heading: "TIPOGRAFÍA Y RITMO ÓPTICO: ¡QUÉ MARAVILLA! 1974",
+        paragraph: "La tipografía española combina signos de apertura (¡, ¿) con pares diagonales como AV, To, Va, We y Ta. El kerning óptico evita huecos visuales entre mayúsculas y minúsculas."
+      },
+      {
+        code: "FR",
+        name: "French",
+        heading: "TYPOGRAPHIE FRANÇAISE : L’ART & L’ÉQUILIBRE",
+        paragraph: "En français, l’apostrophe (L’, d’, qu’) et les guillemets créent des espaces délicats. Les paires comme AV, To, Va, We et Fo exigent un crénage précis pour une lecture fluide."
+      },
+      {
+        code: "DE",
+        name: "German",
+        heading: "ZWÖLF BOXKÄMPFER JAGEN VIKTOR QUER ÜBER SYLT",
+        paragraph: "Große Substantive am Satzanfang erzeugen häufige Versal-Gemeinen-Paare wie Va, Vo, Wa, We und Ta. Auch Umlaute Ä, Ö, Ü und ẞ müssen optisch harmonieren."
+      },
+      {
+        code: "PT",
+        name: "Portuguese",
+        heading: "TIPOGRAFIA PORTUGUESA: AÇÃO, RITMO & FORMA",
+        paragraph: "A língua portuguesa utiliza acentos agudos, circunflexos e til (Ã, Õ, Ç). Pares como AV, To, Va, We e Pa precisam de ajuste óptico para manter a densidade uniforme."
+      },
+      {
+        code: "IT",
+        name: "Italian",
+        heading: "TIPOGRAFIA ITALIANA: ARMONIA VISIVA & STILE",
+        paragraph: "L’italiano presenta molte parole con apostrofo (L’arte, un’idea) e coppie diagonali come AV, To, Va, We. Un buon kerning garantisce un ritmo elegante sulla pagina."
+      },
+      {
+        code: "PL",
+        name: "Polish",
+        heading: "ZAŻÓŁĆ GĘŚLĄ JAŹŃ — POLSKA TYPOGRAFIA 1974",
+        paragraph: "Polskie znaki diakrytyczne (Ą, Ć, Ę, Ł, Ń, Ó, Ś, Ź, Ż) oraz pary takie jak AV, LT, To, Va i Wo wymagają precyzyjnego kerningu, aby zachować równy rytm tekstu."
+      },
+      {
+        code: "TR",
+        name: "Turkish",
+        heading: "TÜRKÇE TİPOGRAFİ: PİJAMALI HASTA YAĞIZ ŞOFÖR",
+        paragraph: "Türkçede İ, ı, Ş, Ğ, Ü, Ö ve Ç harfleriyle birlikte AV, To, Va, We gibi çapraz çiftlerin optik dengesi, metnin okunabilirliğini doğrudan etkiler."
+      },
+      {
+        code: "NL",
+        name: "Dutch",
+        heading: "NEDERLANDSE TYPOGRAFIE: OPTISCHE BALANS 1974",
+        paragraph: "In het Nederlands komen combinaties als IJ, Va, Vo, We, To en AV veel voor. Nauwkeurige spatiëring voorkomt ongewenste gaten tussen diagonale en ronde vormen."
+      },
+      {
+        code: "CS",
+        name: "Czech",
+        heading: "PŘÍLIŠ ŽLUŤOUČKÝ KŮŇ ÚPĚL ĎÁBELSKÉ ÓDY",
+        paragraph: "Česká typografie vyžaduje vyvážené mezery u znaků s diakritikou jako Č, Ř, Š, Ž, Ď, Ť a Ň. Kombinace Va, To, Av a interpunkce musí plynule navazovat."
+      },
+      {
+        code: "SK",
+        name: "Slovak",
+        heading: "KŔDEĽ ĎATLOV UČÍ KOŇA ŽRAŤ KÔRU 1974",
+        paragraph: "Slovenská abeceda obsahuje mäkčene, dĺžne a vokáň. Optické vyváženie párov ako ĽA, ŤA, Va, To a úvodzoviek zaručuje čistý rytmus sadzby."
+      },
+      {
+        code: "HU",
+        name: "Hungarian",
+        heading: "ÁRVÍZTŰRŐ TÜKÖRFÚRÓGÉP ÉS OPTIKAI RITMUS",
+        paragraph: "A magyar szövegszedésben a kettős éles ékezetek (Ő, Ű) és a nagybetűs párok (AV, TA, Va, To) pontos alávágása elengedhetetlen a harmonikus összképhez."
+      },
+      {
+        code: "BS",
+        name: "Bosnian",
+        heading: "LJUBAZNI FENJERDŽIJA ČAĐAVOG LICA HOĆE ŠTOS",
+        paragraph: "Bosanska latinica koristi dijakritičke znakove Č, Ć, Đ, Š i Ž. Pravilno optičko rastojanje između dijagonalnih slova kao što su AV, LT, Va i To čuva čitljivost."
+      },
+      {
+        code: "RU",
+        name: "Cyrillic",
+        heading: "ТАЙПОГРАФИКА И ОПТИЧЕСКИЙ РИТМ ДИАГОНАЛЕЙ",
+        paragraph: "Кириллический набор обладает уникальной плотностью вертикальных штрихов, поэтому диагональные знаки А, Д, Л, Г, Р и Т требуют особого внимания при кернинге."
+      },
+      {
+        code: "EL",
+        name: "Greek",
+        heading: "ΤΥΠΟΓΡΑΦΙΑ ΚΑΙ ΟΠΤΙΚΗ ΙΣΟΡΡΟΠΙΑ ΓΡΑΜΜΑΤΩΝ",
+        paragraph: "Η ελληνική τυπογραφία συνδυάζει γεωμετρικές γωνίες και ρευστές καμπύλες. Ζεύγη όπως ΑΤ, ΓΑ, ΛΑ, ΠΑ και ΤΑ δημιουργούν έντονα λευκά κενά αν δεν ρυθμιστούν οπτικά."
+      }
+    ];
+
     let state = {
       fontName: "Default UI Sans",
       otFont: null,
@@ -826,6 +1155,7 @@
         mode: "pair",
         activePairIndex: 0,
         activeSpecimen: null,
+        showSidebearings: false,
         paraCount: 3,
         zoom: 1,
         panX: 0,
@@ -857,37 +1187,49 @@
     });
 
     async function loadFontFile(file) {
-      const buffer = await file.arrayBuffer();
-
-      const fontFaceName = "UserUploadedFont_" + Date.now();
-      const fontFace = new FontFace(fontFaceName, buffer);
-      await fontFace.load();
-      document.fonts.add(fontFace);
-      document.documentElement.style.setProperty("--user-font", `'${fontFaceName}', sans-serif`);
-
       try {
-        state.otFont = opentype.parse(buffer);
-        state.fontName = state.otFont.names.fullName?.en || file.name;
+        const buffer = await file.arrayBuffer();
+        const fontFaceName = "UserUploadedFont_" + Date.now();
+        const fontFace = new FontFace(fontFaceName, buffer);
+        await fontFace.load();
+        document.fonts.add(fontFace);
+        document.documentElement.style.setProperty("--user-font", `'${fontFaceName}', sans-serif`);
+
+        try {
+          state.otFont = opentype.parse(buffer);
+          state.fontName = state.otFont.names.fullName?.en || file.name;
+        } catch (err) {
+          console.warn("OpenType parse fallback:", err);
+          state.otFont = null;
+          state.fontName = file.name;
+        }
+
+        document.getElementById("activeFontBadge").textContent = state.fontName.toUpperCase();
+        document.getElementById("statFontName").textContent = state.fontName;
+
+        evaluateAllPairs();
+        renderApp();
       } catch (err) {
-        console.warn("OpenType parse fallback:", err);
-        state.otFont = null;
-        state.fontName = file.name;
+        console.error("Failed to load font file:", err);
       }
-
-      document.getElementById("activeFontBadge").textContent = state.fontName.toUpperCase();
-      document.getElementById("statFontName").textContent = state.fontName;
-
-      evaluateAllPairs();
-      renderApp();
     }
 
     function isCharSupported(ch) {
       if (ch === " " || ch === "\n") return true;
-      if (!state.otFont) {
-        return true;
-      }
+      if (!state.otFont) return true;
       const glyph = state.otFont.charToGlyph(ch);
       return glyph && glyph.index !== 0;
+    }
+
+    function getGlyphSidebearings(ch) {
+      if (!state.otFont) return null;
+      const glyph = state.otFont.charToGlyph(ch);
+      if (!glyph || glyph.index === 0) return null;
+      const bbox = glyph.getBoundingBox();
+      const adv = glyph.advanceWidth || 0;
+      const lsb = Math.round(bbox.x1);
+      const rsb = Math.round(adv - bbox.x2);
+      return { lsb, rsb, adv: Math.round(adv) };
     }
 
     function evaluatePair(pairStr, categoryId) {
@@ -1089,6 +1431,67 @@
     const paraSliderGroup = document.getElementById("paragraphSliderGroup");
     const paraCountSlider = document.getElementById("paraCountSlider");
     const paraCountVal = document.getElementById("paraCountVal");
+    const presetBar = document.getElementById("presetBar");
+    const toggleSidebearingsBtn = document.getElementById("toggleSidebearingsBtn");
+    const modalHint = document.getElementById("modalHint");
+
+    function buildPresetBar() {
+      presetBar.innerHTML = `<span class="preset-label">Language Presets:</span>`;
+      LANGUAGE_PRESETS.forEach((preset) => {
+        const btn = document.createElement("button");
+        btn.className = "preset-chip";
+        btn.textContent = `${preset.code} · ${preset.name}`;
+        btn.addEventListener("click", () => {
+          const editable = modalCanvasContent.querySelector(".modal-text-display");
+          if (!editable || !state.modal.activeSpecimen) return;
+          if (state.modal.activeSpecimen.type === "heading") {
+            editable.innerHTML = formatTextWithMissingAndErrors(preset.heading);
+          } else {
+            const count = parseInt(state.modal.paraCount, 10);
+            editable.innerHTML = Array.from({ length: count }, () => `<p>${formatTextWithMissingAndErrors(preset.paragraph)}</p>`).join("");
+          }
+          presetBar.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
+          btn.classList.add("active");
+        });
+        presetBar.appendChild(btn);
+      });
+    }
+    buildPresetBar();
+
+    // Caret preservation helpers for live-highlighted contenteditable
+    function getCaretOffset(el) {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return 0;
+      const range = sel.getRangeAt(0);
+      const preRange = range.cloneRange();
+      preRange.selectNodeContents(el);
+      preRange.setEnd(range.endContainer, range.endOffset);
+      return preRange.toString().length;
+    }
+
+    function setCaretOffset(el, offset) {
+      const sel = window.getSelection();
+      if (!sel) return;
+      const range = document.createRange();
+      let current = 0;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const len = node.textContent.length;
+        if (current + len >= offset) {
+          range.setStart(node, Math.max(0, offset - current));
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+          return;
+        }
+        current += len;
+      }
+      range.selectNodeContents(el);
+      range.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
 
     function resetModalTransform() {
       state.modal.zoom = 1;
@@ -1108,6 +1511,9 @@
       state.modal.mode = "pair";
       state.modal.activePairIndex = index;
       paraSliderGroup.style.display = "none";
+      presetBar.classList.remove("visible");
+      toggleSidebearingsBtn.style.display = "inline-flex";
+      modalHint.textContent = "Scroll wheel to Zoom • Click & drag to Pan • ← / → to switch pairs";
       resetModalTransform();
       renderModalContent();
       modal.classList.add("open");
@@ -1118,8 +1524,12 @@
       state.modal.mode = "specimen";
       state.modal.activeSpecimen = specimen;
       paraSliderGroup.style.display = specimen.type === "paragraph" ? "flex" : "none";
+      presetBar.classList.add("visible");
+      toggleSidebearingsBtn.style.display = "none";
+      modalHint.textContent = "Click text to edit directly • Scroll wheel to Zoom • Drag background to Pan";
       paraCountSlider.value = state.modal.paraCount;
       paraCountVal.textContent = state.modal.paraCount;
+      presetBar.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
       resetModalTransform();
       renderModalContent();
       modal.classList.add("open");
@@ -1137,10 +1547,7 @@
         if (!p.supported) chip.classList.add("missing");
         chip.textContent = p.pair;
         chip.addEventListener("click", () => {
-          state.modal.mode = "pair";
-          state.modal.activePairIndex = idx;
-          paraSliderGroup.style.display = "none";
-          renderModalContent();
+          openPairModal(idx);
         });
         modalStrip.appendChild(chip);
       });
@@ -1151,11 +1558,46 @@
 
         document.getElementById("modalTitle").textContent = `PAIR: "${item.pair}" — ${item.reason.toUpperCase()}`;
         document.getElementById("modalBadge").textContent = item.isError ? "FLAGGED ANOMALY" : (item.supported ? "OK" : "MISSING");
+        toggleSidebearingsBtn.classList.toggle("active-toggle", state.modal.showSidebearings);
+        toggleSidebearingsBtn.textContent = state.modal.showSidebearings ? "HIDE SIDEBEARINGS" : "SHOW SIDEBEARINGS";
+
+        const c1 = item.pair[0];
+        const c2 = item.pair[1];
+        const sbClass = state.modal.showSidebearings ? "sb-glyph-box show-sb" : "sb-glyph-box";
+
+        let sbReadoutHtml = "";
+        if (state.modal.showSidebearings) {
+          const sb1 = getGlyphSidebearings(c1);
+          const sb2 = getGlyphSidebearings(c2);
+          if (sb1 && sb2) {
+            const netGap = sb1.rsb + sb2.lsb + item.kernValue;
+            const gapLabel = netGap < 0
+              ? `<strong>INTERSECTION</strong> ${Math.abs(netGap)} u (overlap)`
+              : `<strong>NET GAP</strong> ${netGap} u`;
+            sbReadoutHtml = `
+              <div class="sb-metrics-readout">
+                <span class="sb-metric-pill"><strong>${escapeHtml(c1)}</strong> LSB: ${sb1.lsb} | RSB: ${sb1.rsb} | Adv: ${sb1.adv}</span>
+                <span class="sb-metric-pill"><strong>${escapeHtml(c2)}</strong> LSB: ${sb2.lsb} | RSB: ${sb2.rsb} | Adv: ${sb2.adv}</span>
+                <span class="sb-metric-pill"><strong>KERN</strong> ${item.kernValue > 0 ? "+" + item.kernValue : item.kernValue} u</span>
+                <span class="sb-metric-pill">${gapLabel}</span>
+              </div>
+            `;
+          } else {
+            sbReadoutHtml = `
+              <div class="sb-metrics-readout">
+                <span class="sb-metric-pill">Load a .TTF / .OTF / .WOFF font file to inspect exact UPM sidebearings &amp; intersection.</span>
+              </div>
+            `;
+          }
+        }
 
         modalCanvasContent.innerHTML = `
-          <div class="modal-pair-display" style="${!item.supported ? 'opacity:0.16;' : ''}">
-            <div class="modal-pair-guides"></div>
-            ${escapeHtml(item.pair)}
+          <div style="text-align:center;">
+            <div class="modal-pair-display" style="${!item.supported ? 'opacity:0.16;' : ''}">
+              <div class="modal-pair-guides"></div>
+              <span class="${sbClass}">${escapeHtml(c1)}</span><span class="${sbClass}">${escapeHtml(c2)}</span>
+            </div>
+            ${sbReadoutHtml}
           </div>
         `;
 
@@ -1163,14 +1605,12 @@
         if (activeChip) activeChip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       } else {
         const spec = state.modal.activeSpecimen;
-        document.getElementById("modalTitle").textContent = spec.label;
+        document.getElementById("modalTitle").textContent = `${spec.label} (EDITABLE)`;
         document.getElementById("modalBadge").textContent = spec.type.toUpperCase();
 
         if (spec.type === "heading") {
           modalCanvasContent.innerHTML = `
-            <div class="modal-text-display is-heading">
-              ${formatTextWithMissingAndErrors(spec.text)}
-            </div>
+            <div class="modal-text-display is-heading" contenteditable="true" spellcheck="false">${formatTextWithMissingAndErrors(spec.text)}</div>
           `;
         } else {
           const count = parseInt(state.modal.paraCount, 10);
@@ -1179,13 +1619,39 @@
             builtParas.push(spec.paragraphs[i % spec.paragraphs.length]);
           }
           modalCanvasContent.innerHTML = `
-            <div class="modal-text-display is-paragraph">
-              ${builtParas.map((p) => `<p>${formatTextWithMissingAndErrors(p)}</p>`).join("")}
-            </div>
+            <div class="modal-text-display is-paragraph" contenteditable="true" spellcheck="false">${builtParas.map((p) => `<p>${formatTextWithMissingAndErrors(p)}</p>`).join("")}</div>
           `;
+        }
+
+        const editable = modalCanvasContent.querySelector(".modal-text-display");
+        if (editable) {
+          editable.addEventListener("mousedown", (e) => e.stopPropagation());
+          editable.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") e.stopPropagation();
+          });
+          editable.addEventListener("input", () => {
+            const offset = getCaretOffset(editable);
+            if (spec.type === "heading") {
+              const raw = editable.innerText;
+              editable.innerHTML = formatTextWithMissingAndErrors(raw);
+            } else {
+              const pEls = Array.from(editable.querySelectorAll("p"));
+              if (pEls.length > 0) {
+                editable.innerHTML = pEls.map((p) => `<p>${formatTextWithMissingAndErrors(p.innerText)}</p>`).join("");
+              } else {
+                editable.innerHTML = `<p>${formatTextWithMissingAndErrors(editable.innerText)}</p>`;
+              }
+            }
+            setCaretOffset(editable, offset);
+          });
         }
       }
     }
+
+    toggleSidebearingsBtn.addEventListener("click", () => {
+      state.modal.showSidebearings = !state.modal.showSidebearings;
+      renderModalContent();
+    });
 
     paraCountSlider.addEventListener("input", (e) => {
       state.modal.paraCount = e.target.value;
@@ -1255,7 +1721,20 @@
       renderApp();
     });
 
+    // Export Modal Logic
+    const exportModal = document.getElementById("exportModal");
     document.getElementById("exportBtn").addEventListener("click", () => {
+      exportModal.classList.add("open");
+    });
+
+    function closeExportModal() {
+      exportModal.classList.remove("open");
+    }
+
+    document.getElementById("closeExportModalBtn").addEventListener("click", closeExportModal);
+    document.getElementById("cancelExportBtn").addEventListener("click", closeExportModal);
+
+    document.getElementById("confirmExportBtn").addEventListener("click", () => {
       const exportData = {
         tool: "KERN//LAB Optical & Mathematical Kerning Audit",
         font: state.fontName,
@@ -1284,6 +1763,7 @@
       a.download = `${state.fontName.replace(/\s+/g, "_").toLowerCase()}_kerning_audit.json`;
       a.click();
       URL.revokeObjectURL(url);
+      closeExportModal();
     });
 
     renderApp();
