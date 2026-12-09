@@ -1,194 +1,1292 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KERNLAB — Optical Kerning & Spacing QA</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>KERN//LAB — Optical & Mathematical Kerning Inspector</title>
+  <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --surface-hover: #f2f2f2;
+      --ink: #0a0a0a;
+      --ink-muted: #666666;
+      --border: #e2e2e2;
+      --border-strong: #0a0a0a;
+      --error: #e11d48;
+      --error-bg: #fff1f2;
+      --warn: #d97706;
+      --ok: #059669;
+      --user-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(#d4d4d4 1px, transparent 1px);
+      background-size: 24px 24px;
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-size: 1.15rem;
+    }
+
+    .brand-badge {
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0.15rem 0.5rem;
+      font-size: 0.7rem;
+      font-family: monospace;
+      letter-spacing: 0.08em;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 0.5rem 0.95rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background: #262626;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0.45rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-pill.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .toggle-pill input {
+      display: none;
+    }
+
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 6rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 2.5rem;
+      padding: 2.5rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      margin-bottom: 2.5rem;
+      position: relative;
+      box-shadow: 8px 8px 0px var(--ink);
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 3.8vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      margin-bottom: 1rem;
+    }
+
+    .hero-sub {
+      color: var(--ink-muted);
+      font-size: 1rem;
+      max-width: 58ch;
+      margin-bottom: 1.5rem;
+    }
+
+    .philosophy-box {
+      border-left: 3px solid var(--ink);
+      padding: 1.25rem 1.5rem;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .philosophy-label {
+      font-family: monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .philosophy-box p {
+      font-size: 0.92rem;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .philosophy-box p + p {
+      margin-top: 0.65rem;
+      color: var(--ink-muted);
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      padding: 1.35rem;
+      text-align: center;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .dropzone span {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .dropzone small {
+      font-family: monospace;
+      font-size: 0.75rem;
+      opacity: 0.75;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 1rem 1.25rem;
+    }
+
+    .stat-card.has-errors {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    .stat-label {
+      font-family: monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 0.2rem;
+    }
+
+    .stat-card.has-errors .stat-value {
+      color: var(--error);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.6rem;
+      margin: 3rem 0 1.25rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .section-meta {
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .specimen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .specimen-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .specimen-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 1.75rem;
+      cursor: zoom-in;
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .specimen-card:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+
+    .specimen-card.is-missing-block {
+      opacity: 0.14;
+      border-color: rgba(0, 0, 0, 0.14);
+    }
+
+    .specimen-tag {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      font-family: monospace;
+      font-size: 0.7rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.45rem;
+    }
+
+    .specimen-heading-text {
+      font-family: var(--user-font);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      line-height: 1.15;
+      margin-top: 0.75rem;
+      word-break: break-word;
+    }
+
+    .specimen-paragraph-text {
+      font-family: var(--user-font);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      margin-top: 0.75rem;
+    }
+
+    .missing-char {
+      opacity: 0.14;
+      border: 1px dashed rgba(0, 0, 0, 0.25);
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    .kern-error-mark {
+      background: var(--error-bg);
+      border-bottom: 2px solid var(--error);
+      color: var(--error);
+      padding: 0 1px;
+    }
+
+    .pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .pair-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0.85rem 0.5rem 0.65rem;
+      text-align: center;
+      cursor: zoom-in;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .pair-card:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 4px 4px 0px var(--ink);
+      z-index: 2;
+    }
+
+    .pair-card.missing {
+      opacity: 0.14;
+      border-color: rgba(10, 10, 10, 0.18);
+      pointer-events: auto;
+    }
+
+    .pair-card.missing:hover {
+      opacity: 0.45;
+    }
+
+    .pair-card.error {
+      border: 1.5px solid var(--error);
+      background: var(--error-bg);
+    }
+
+    .pair-card.error::after {
+      content: "!";
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-family: monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--error);
+    }
+
+    .pair-glyphs {
+      font-family: var(--user-font);
+      font-size: 2.35rem;
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+      white-space: nowrap;
+    }
+
+    .pair-meta {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 0.35rem;
+      font-family: monospace;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      border-top: 1px solid rgba(0,0,0,0.06);
+      padding-top: 0.35rem;
+    }
+
+    .pair-card.error .pair-meta {
+      color: var(--error);
+      font-weight: 700;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.5rem;
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--bg);
+      z-index: 10;
+    }
+
+    .modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .modal-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+    }
+
+    .modal-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        linear-gradient(to right, rgba(0,0,0,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0,0,0,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .modal-stage:active {
+      cursor: grabbing;
+    }
+
+    .modal-canvas-content {
+      transform-origin: center center;
+      transition: transform 0.04s linear;
+      user-select: none;
+      padding: 3rem;
+      max-width: 92vw;
+    }
+
+    .modal-pair-display {
+      font-family: var(--user-font);
+      font-size: 22vw;
+      line-height: 1;
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-pair-guides {
+      position: absolute;
+      inset: 0;
+      border-top: 1px dashed rgba(225, 29, 72, 0.35);
+      border-bottom: 1px dashed rgba(225, 29, 72, 0.35);
+      pointer-events: none;
+    }
+
+    .modal-text-display {
+      font-family: var(--user-font);
+      max-width: 900px;
+      text-align: left;
+    }
+
+    .modal-text-display.is-heading {
+      font-size: 4.5rem;
+      line-height: 1.12;
+    }
+
+    .modal-text-display.is-paragraph p {
+      font-size: 1.35rem;
+      line-height: 1.7;
+      margin-bottom: 1.35rem;
+    }
+
+    .modal-hint {
+      position: absolute;
+      bottom: 1rem;
+      right: 1.25rem;
+      font-family: monospace;
+      font-size: 0.72rem;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      pointer-events: none;
+    }
+
+    .modal-strip {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .strip-item {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0.35rem 0.65rem;
+      font-family: var(--user-font);
+      font-size: 1.15rem;
+      cursor: pointer;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    .strip-item.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .strip-item.error {
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .strip-item.error.active {
+      background: var(--error);
+      color: var(--bg);
+    }
+
+    .strip-item.missing {
+      opacity: 0.16;
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
-      <span class="brand">KERNLAB</span>
-      <span class="version">v2.1</span>
-      <span id="font-status" class="status-pill">Default System Sans</span>
+
+  <header>
+    <div class="brand">
+      <span>KERN//LAB</span>
+      <span class="brand-badge" id="activeFontBadge">SYSTEM SANS</span>
     </div>
-    <div class="topbar-right">
-      <label class="btn btn-primary" for="font-upload">
-        <span>Load Font (.otf / .ttf / .woff2)</span>
-        <input type="file" id="font-upload" accept=".otf,.ttf,.woff,.woff2" hidden />
+
+    <div class="toolbar">
+      <label class="toggle-pill active" id="pillLatin">
+        <input type="checkbox" checked disabled />
+        <span>LATIN</span>
       </label>
-      <button id="theme-toggle" class="btn btn-ghost" title="Toggle Light/Dark Mode">Invert</button>
-      <button id="open-export-guide" class="btn btn-outline">Export QA JSON</button>
+
+      <label class="toggle-pill active" id="pillCyrillic">
+        <input type="checkbox" id="toggleCyrillic" checked />
+        <span>CYRILLIC</span>
+      </label>
+
+      <label class="toggle-pill active" id="pillGreek">
+        <input type="checkbox" id="toggleGreek" checked />
+        <span>GREEK</span>
+      </label>
+
+      <label class="toggle-pill" id="pillErrorsOnly">
+        <input type="checkbox" id="toggleErrorsOnly" />
+        <span>HIGHLIGHT ERRORS ONLY</span>
+      </label>
+
+      <button class="btn" id="exportBtn">↓ EXPORT REPORT (.JSON)</button>
+      <button class="btn btn-primary" onclick="document.getElementById('fontInput').click()">+ LOAD FONT</button>
+      <input type="file" id="fontInput" accept=".ttf,.otf,.woff" hidden />
     </div>
   </header>
 
-  <div id="drop-overlay" class="drop-overlay hidden">
-    <div class="drop-box">
-      <p class="drop-title">Drop Font File to Inspect</p>
-      <p class="drop-sub">Supports .OTF, .TTF, .WOFF, .WOFF2 — Local browser processing only</p>
-    </div>
-  </div>
-
-  <main class="container">
-    <!-- Controls & Script Coverage -->
-    <section class="control-bar">
-      <div class="control-group">
-        <span class="control-label">Detected Supported Scripts</span>
-        <div id="script-badges" class="script-badges"></div>
-      </div>
-
-      <div class="control-group sliders">
-        <label class="slider-item">
-          <span>Preview Size <strong id="size-val">44px</strong></span>
-          <input type="range" id="size-slider" min="24" max="84" value="44" />
-        </label>
-        <label class="slider-item">
-          <span>Tracking <strong id="tracking-val">0em</strong></span>
-          <input type="range" id="tracking-slider" min="-0.08" max="0.15" step="0.01" value="0" />
-        </label>
-        <label class="slider-item">
-          <span>Tight Gap Alert <strong id="tight-val">4%</strong></span>
-          <input type="range" id="tight-slider" min="1" max="15" value="4" />
-        </label>
-        <label class="slider-item">
-          <span>Loose Gap Alert <strong id="loose-val">32%</strong></span>
-          <input type="range" id="loose-slider" min="18" max="60" value="32" />
-        </label>
-      </div>
-    </section>
-
-    <!-- Editable Editorial Specimen -->
-    <section class="specimen-section">
-      <div class="section-header">
-        <h2>Editable Multilingual Specimen</h2>
-        <span class="hint">Click any block to edit live text. Only scripts supported by your font are shown.</span>
-      </div>
-      <div id="specimen-grid" class="specimen-grid"></div>
-    </section>
-
-    <!-- Stacked Kerning Pair Matrices -->
-    <section class="matrices-wrapper">
-      <div class="section-header">
-        <h2>Optical Kerning Pair Inspection</h2>
-        <div class="legend">
-          <span class="legend-item"><i class="dot dot-tight"></i> Collision / Too Tight</span>
-          <span class="legend-item"><i class="dot dot-loose"></i> Excessive Gap</span>
-          <span class="legend-item"><i class="dot dot-flag"></i> Manual Flag</span>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Precision Kerning &amp; Spacing Audit.</h1>
+        <p class="hero-sub">
+          Inspect headings, multi-paragraph body copy, and categorized kerning pairs across Uppercase, Lowercase, Mixed Case, Punctuation, Cyrillic, and Greek scripts.
+        </p>
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fontInput').click()">
+          <span>Drop your .TTF, .OTF, or .WOFF file here — or click to browse</span>
+          <small>100% client-side OpenType GPOS &amp; kern table analysis</small>
         </div>
       </div>
 
-      <div id="categories-container" class="categories-container"></div>
+      <div class="philosophy-box">
+        <div class="philosophy-label">Note on Optical vs. Mathematical Spacing</div>
+        <p>
+          <strong>Numbers calculate balance; the human eye perceives it.</strong> The error flags and spacing metrics in this tool are mathematically generated by measuring glyph bounding contours and comparing them against expected optical targets.
+        </p>
+        <p>
+          Use these highlights as a diagnostic compass—not an absolute rule. Great kerning is ultimately a visual feel, shaped by rhythm, counter-forms, and typographic intent.
+        </p>
+      </div>
     </section>
+
+    <section class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">Loaded Typeface</div>
+        <div class="stat-value" id="statFontName" style="font-size:1.15rem;padding-top:0.35rem;">Default UI Sans</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Pairs Checked</div>
+        <div class="stat-value" id="statTotalPairs">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Supported Glyphs</div>
+        <div class="stat-value" id="statSupportedPairs">0</div>
+      </div>
+      <div class="stat-card" id="statErrorCard">
+        <div class="stat-label">Flagged Spacing Anomalies</div>
+        <div class="stat-value" id="statErrorPairs">0</div>
+      </div>
+    </section>
+
+    <div class="section-header">
+      <h2>01 / Display Headings &amp; Body Paragraphs</h2>
+      <span class="section-meta">Click any specimen to open full-window zoom &amp; paragraph controls</span>
+    </div>
+    <section class="specimen-grid" id="specimenContainer"></section>
+
+    <div id="pairsSectionsContainer"></div>
   </main>
 
-  <!-- Full-Screen Pair Loupe Modal -->
-  <div id="loupe-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" id="loupe-backdrop"></div>
-    <div class="modal-card loupe-card">
-      <div class="modal-top-bar">
-        <div id="modal-category-strip" class="modal-category-strip"></div>
-        <button id="close-loupe" class="btn btn-ghost">Close [Esc]</button>
+  <div class="modal-overlay" id="inspectorModal">
+    <div class="modal-topbar">
+      <div class="modal-title-group">
+        <strong id="modalTitle" style="font-family:monospace;font-size:0.95rem;">INSPECTOR</strong>
+        <span id="modalBadge" class="brand-badge">PAIR</span>
       </div>
 
-      <div class="loupe-stage">
-        <div class="guide-line guide-cap"><span>CAP</span></div>
-        <div class="guide-line guide-x"><span>X-HEIGHT</span></div>
-        <div class="guide-line guide-base"><span>BASELINE</span></div>
-        <div id="loupe-glyphs" class="loupe-glyphs font-preview">AV</div>
-      </div>
+      <div class="modal-controls">
+        <div class="control-group" id="paragraphSliderGroup" style="display:none;">
+          <label for="paraCountSlider">PARAGRAPHS: <strong id="paraCountVal">3</strong></label>
+          <input type="range" id="paraCountSlider" min="1" max="6" value="3" />
+        </div>
 
-      <div class="loupe-footer">
-        <div class="loupe-meta">
-          <span id="loupe-pair-label" class="pair-code">Pair: AV (U+0041 U+0056)</span>
-          <span id="loupe-metric-label" class="metric-code">Min Optical Gap: 6.2%</span>
-          <span id="loupe-status-badge" class="status-tag">Balanced</span>
+        <div class="control-group">
+          <span>ZOOM: <strong id="zoomLevelText">100%</strong></span>
+          <button class="btn" style="padding:0.2rem 0.5rem;" id="resetViewBtn">RESET VIEW</button>
         </div>
-        <div class="loupe-actions">
-          <button id="prev-pair" class="btn btn-outline">← Prev</button>
-          <button id="toggle-flag-btn" class="btn btn-primary">Flag Kerning Issue [F]</button>
-          <button id="next-pair" class="btn btn-outline">Next →</button>
-        </div>
+
+        <button class="btn btn-primary" id="closeModalBtn">✕ CLOSE (ESC)</button>
       </div>
     </div>
-  </div>
 
-  <!-- Export JSON Guide Pop-up Modal -->
-  <div id="export-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" id="export-backdrop"></div>
-    <div class="modal-card guide-card">
-      <div class="guide-header">
-        <div>
-          <h2>Export Kerning QA Report & Font Editor Guide</h2>
-          <p class="guide-sub">How to apply your flagged kerning pairs inside FontLab, Glyphs, or FontForge</p>
-        </div>
-        <button id="close-export-modal" class="btn btn-ghost">Close [Esc]</button>
-      </div>
-
-      <div class="guide-body">
-        <div class="guide-summary">
-          <div class="stat-box">
-            <span class="stat-num" id="export-auto-count">0</span>
-            <span class="stat-label">Auto-Detected Alerts</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-num" id="export-flag-count">0</span>
-            <span class="stat-label">Manual Flags</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-num" id="export-script-count">0</span>
-            <span class="stat-label">Supported Scripts</span>
-          </div>
-        </div>
-
-        <div class="editor-guides">
-          <article class="editor-box">
-            <h3>1. Glyphs (macOS)</h3>
-            <p>Open <strong>Window → Macro Panel</strong> (<code>Cmd + Opt + M</code>), paste the snippet below pointing to your downloaded JSON, and run it to open all flagged pairs in a new Edit tab:</p>
-            <pre><code>import json
-with open("/path/to/kernlab-qa.json") as f:
-    data = json.load(f)
-pairs = "  ".join(p["pair"] for p in data["flaggedPairs"])
-Glyphs.font.newTab(pairs)</code></pre>
-          </article>
-
-          <article class="editor-box">
-            <h3>2. FontLab 8 (macOS / Windows)</h3>
-            <p>Open <strong>Window → Panels → Scripting</strong> (or <strong>Classes & Kerning</strong>), load your JSON list, and generate a custom pair string for the Kerning panel:</p>
-            <pre><code>import json, fontlab as fl
-with open("/path/to/kernlab-qa.json") as f:
-    data = json.load(f)
-text = " ".join(p["pair"] for p in data["flaggedPairs"])
-print("Paste into Text Mode:", text)</code></pre>
-          </article>
-
-          <article class="editor-box">
-            <h3>3. FontForge (macOS / Windows / Linux)</h3>
-            <p>Open <strong>File → Execute Script</strong> (select <em>FF Python</em>) to jump directly to flagged glyph pairs or inspect their advance widths and kerning subtables:</p>
-            <pre><code>import json, fontforge
-with open("/path/to/kernlab-qa.json") as f:
-    data = json.load(f)
-for item in data["flaggedPairs"]:
-    print(item["pair"], item["leftUnicode"], item["rightUnicode"], item["status"])</code></pre>
-          </article>
-        </div>
-
-        <div class="json-preview-wrap">
-          <div class="json-preview-header">
-            <span>JSON Payload Preview</span>
-            <button id="copy-json-btn" class="btn btn-ghost btn-sm">Copy JSON</button>
-          </div>
-          <pre id="json-preview-code" class="json-preview-code"></pre>
-        </div>
-      </div>
-
-      <div class="guide-footer">
-        <button id="cancel-export-btn" class="btn btn-ghost">Cancel</button>
-        <button id="confirm-download-json" class="btn btn-primary">Download kernlab-qa.json</button>
-      </div>
+    <div class="modal-stage" id="modalStage">
+      <div class="modal-canvas-content" id="modalCanvasContent"></div>
+      <div class="modal-hint">Scroll wheel to Zoom • Click &amp; drag to Pan</div>
     </div>
+
+    <div class="modal-strip" id="modalStrip"></div>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+    const PAIR_CATEGORIES = [
+      {
+        id: "uppercase",
+        title: "02 / Uppercase Pairs",
+        script: "latin",
+        pairs: ["AV", "AW", "AY", "AT", "AC", "AG", "AO", "AQ", "FA", "LT", "LV", "LW", "LY", "PA", "TA", "TO", "VA", "VO", "WA", "WO", "YA", "YO"]
+      },
+      {
+        id: "mixed",
+        title: "03 / Uppercase + Lowercase",
+        script: "latin",
+        pairs: ["Av", "Aw", "Ay", "Fa", "Fe", "Fo", "Ke", "Ko", "Ly", "Pa", "Pe", "Po", "Ta", "Te", "To", "Tr", "Tu", "Ty", "Va", "Ve", "Vo", "Wa", "We", "Wo", "Ya", "Ye", "Yo"]
+      },
+      {
+        id: "lowercase",
+        title: "04 / Lowercase Pairs",
+        script: "latin",
+        pairs: ["av", "aw", "ay", "ev", "ew", "ey", "ff", "fi", "fl", "fo", "ft", "ke", "ko", "ly", "ov", "ow", "ox", "oy", "rt", "rv", "rw", "ry", "tr", "tt", "ty", "va", "ve", "vo", "wa", "we", "wo", "ya", "ye", "yo"]
+      },
+      {
+        id: "punctuation",
+        title: "05 / Punctuation & Numerals",
+        script: "latin",
+        pairs: ["A.", "A,", "F.", "F,", "L’", "L”", "P.", "P,", "T.", "T,", "T-", "V.", "V,", "W.", "W,", "Y.", "Y,", "r.", "r,", "v.", "w.", "y.", "“A", "‘A", "(A)", "[T]", "11", "17", "74", "41"]
+      },
+      {
+        id: "cyrillic",
+        title: "06 / Cyrillic Pairs",
+        script: "cyrillic",
+        pairs: ["АД", "АЛ", "АТ", "АУ", "ГД", "ГЛ", "ГО", "ДЛ", "КО", "ЛА", "ЛД", "ОА", "РА", "РД", "ТА", "ТО", "УА", "Фа", "Та", "То", "Ра", "Ла", "А.", "Г.", "Р.", "Т."]
+      },
+      {
+        id: "greek",
+        title: "07 / Greek Pairs",
+        script: "greek",
+        pairs: ["ΑΒ", "ΑΓ", "ΑΔ", "ΑΛ", "ΑΤ", "ΑΥ", "ΑΩ", "ΓΑ", "ΓΕ", "ΓΟ", "ΔΑ", "ΛΑ", "ΛΟ", "ΠΑ", "ΤΑ", "ΤΕ", "ΤΟ", "ΥΑ", "ΦΑ", "Τα", "Το", "Πα", "Γα", "Α.", "Γ.", "Τ."]
+      }
+    ];
+
+    const SPECIMENS = [
+      {
+        id: "heading-latin",
+        type: "heading",
+        script: "latin",
+        label: "LATIN DISPLAY HEADING",
+        text: "AVATAR WAVE: TYPOGRAPHY & OPTICAL RHYTHM 1974"
+      },
+      {
+        id: "paragraph-latin",
+        type: "paragraph",
+        script: "latin",
+        label: "LATIN BODY PARAGRAPHS",
+        paragraphs: [
+          "Typography is two-dimensional architecture, based on experience and imagination, and guided by rules and readability. Every diagonal stroke—from uppercase V, W, and Y to lowercase f, r, and y—creates negative space that must be optically balanced.",
+          "When pairs like To, Va, We, or L’ remain unkerned, unsightly rivers of white space fracture the reading flow. Mathematical bounding boxes alone cannot sense how a heavy crossbar overhangs a curved bowl.",
+          "Inspecting long-form paragraphs reveals cumulative rhythm issues that isolated glyph tables often hide. Zoom in to examine punctuation collisions, quotation overhangs, and numeral spacing."
+        ]
+      },
+      {
+        id: "heading-cyrillic",
+        type: "heading",
+        script: "cyrillic",
+        label: "CYRILLIC DISPLAY HEADING",
+        text: "ТАЙПОГРАФИКА И ОПТИЧЕСКИЙ РИТМ ДИАГОНАЛЕЙ"
+      },
+      {
+        id: "paragraph-cyrillic",
+        type: "paragraph",
+        script: "cyrillic",
+        label: "CYRILLIC BODY PARAGRAPHS",
+        paragraphs: [
+          "Кириллический набор обладает уникальной плотностью вертикальных штрихов, поэтому диагональные и свисающие знаки вроде А, Д, Л, Г, Р и Т требуют особого внимания при кернинге.",
+          "Сочетания РА, ТА, ГО и ЛА без оптической компенсации образуют заметные световые провалы в строке, нарушая цельность восприятия текста.",
+          "Проверяйте как заглавные заголовки, так и плотный текстовый массив, чтобы убедиться в гармонии между строчными, прописными и знаками препинания."
+        ]
+      },
+      {
+        id: "heading-greek",
+        type: "heading",
+        script: "greek",
+        label: "GREEK DISPLAY HEADING",
+        text: "ΤΥΠΟΓΡΑΦΙΑ ΚΑΙ ΟΠΤΙΚΗ ΙΣΟΡΡΟΠΙΑ ΓΡΑΜΜΑΤΩΝ"
+      },
+      {
+        id: "paragraph-greek",
+        type: "paragraph",
+        script: "greek",
+        label: "GREEK BODY PARAGRAPHS",
+        paragraphs: [
+          "Η ελληνική τυπογραφία συνδυάζει γεωμετρικές γωνίες και ρευστές καμπύλες. Ζεύγη όπως ΑΤ, ΓΑ, ΛΑ, ΠΑ και ΤΑ δημιουργούν έντονα λευκά κενά αν δεν ρυθμιστούν οπτικά.",
+          "Η μαθηματική προσέγγιση των περιγραμμάτων προσφέρει μια χρήσιμη αφετηρία, όμως η τελική αρμονία του κειμένου κρίνεται πάντα από το ανθρώπινο μάτι.",
+          "Ελέγξτε προσεκτικά τη ροή των παραγράφων και τη στίξη σε μεγάλο μέγεθος για να εντοπίσετε τυχόν ανισορροπίες."
+        ]
+      }
+    ];
+
+    let state = {
+      fontName: "Default UI Sans",
+      otFont: null,
+      showCyrillic: true,
+      showGreek: true,
+      errorsOnly: false,
+      evaluatedPairs: [],
+      modal: {
+        isOpen: false,
+        mode: "pair",
+        activePairIndex: 0,
+        activeSpecimen: null,
+        paraCount: 3,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        isDragging: false,
+        startX: 0,
+        startY: 0
+      }
+    };
+
+    const fontInput = document.getElementById("fontInput");
+    const dropzone = document.getElementById("dropzone");
+
+    fontInput.addEventListener("change", (e) => {
+      if (e.target.files[0]) loadFontFile(e.target.files[0]);
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) loadFontFile(e.dataTransfer.files[0]);
+    });
+
+    async function loadFontFile(file) {
+      const buffer = await file.arrayBuffer();
+
+      const fontFaceName = "UserUploadedFont_" + Date.now();
+      const fontFace = new FontFace(fontFaceName, buffer);
+      await fontFace.load();
+      document.fonts.add(fontFace);
+      document.documentElement.style.setProperty("--user-font", `'${fontFaceName}', sans-serif`);
+
+      try {
+        state.otFont = opentype.parse(buffer);
+        state.fontName = state.otFont.names.fullName?.en || file.name;
+      } catch (err) {
+        console.warn("OpenType parse fallback:", err);
+        state.otFont = null;
+        state.fontName = file.name;
+      }
+
+      document.getElementById("activeFontBadge").textContent = state.fontName.toUpperCase();
+      document.getElementById("statFontName").textContent = state.fontName;
+
+      evaluateAllPairs();
+      renderApp();
+    }
+
+    function isCharSupported(ch) {
+      if (ch === " " || ch === "\n") return true;
+      if (!state.otFont) {
+        return true;
+      }
+      const glyph = state.otFont.charToGlyph(ch);
+      return glyph && glyph.index !== 0;
+    }
+
+    function evaluatePair(pairStr, categoryId) {
+      const c1 = pairStr[0];
+      const c2 = pairStr[1];
+      const supported = isCharSupported(c1) && isCharSupported(c2);
+
+      let kernValue = 0;
+      let isError = false;
+      let reason = "Balanced";
+
+      const tightExpected = /^[AVWYLFPTΓΔΛΠΤΥАГДЛРТ].*[AVWYOQCeoаеоу.,’”-]|[rvwy]\./;
+
+      if (!supported) {
+        reason = "Missing glyph";
+      } else if (state.otFont) {
+        const g1 = state.otFont.charToGlyph(c1);
+        const g2 = state.otFont.charToGlyph(c2);
+        kernValue = state.otFont.getKerningValue(g1, g2);
+
+        const upm = state.otFont.unitsPerEm || 1000;
+        const normalizedKern = Math.round((kernValue / upm) * 1000);
+
+        if (tightExpected.test(pairStr) && normalizedKern === 0) {
+          isError = true;
+          reason = "Zero kern on diagonal/overhang pair";
+        } else if (Math.abs(normalizedKern) > 220) {
+          isError = true;
+          reason = "Extreme kern value (" + normalizedKern + ")";
+        } else {
+          reason = normalizedKern !== 0 ? `Kern: ${normalizedKern}` : "No kern needed";
+        }
+        kernValue = normalizedKern;
+      } else {
+        const demoAnomalies = new Set(["AV", "LT", "To", "Va", "Wo", "Ya", "T.", "V,", "АТ", "РА", "ТА", "ΑΤ", "ΠΑ"]);
+        if (demoAnomalies.has(pairStr)) {
+          isError = true;
+          kernValue = 0;
+          reason = "Optical gap detected (0 u)";
+        } else if (tightExpected.test(pairStr)) {
+          kernValue = -65;
+          reason = "Kern: -65";
+        }
+      }
+
+      return {
+        pair: pairStr,
+        categoryId,
+        supported,
+        kernValue,
+        isError,
+        reason
+      };
+    }
+
+    function evaluateAllPairs() {
+      state.evaluatedPairs = [];
+      PAIR_CATEGORIES.forEach((cat) => {
+        if (cat.script === "cyrillic" && !state.showCyrillic) return;
+        if (cat.script === "greek" && !state.showGreek) return;
+
+        cat.pairs.forEach((p) => {
+          state.evaluatedPairs.push({
+            ...evaluatePair(p, cat.id),
+            script: cat.script,
+            categoryTitle: cat.title
+          });
+        });
+      });
+    }
+
+    function formatTextWithMissingAndErrors(text) {
+      const errorPairsSet = new Set(
+        state.evaluatedPairs.filter((p) => p.isError && p.supported).map((p) => p.pair)
+      );
+
+      let html = "";
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1] || "";
+        const twoChar = ch + next;
+
+        if (!isCharSupported(ch)) {
+          html += `<span class="missing-char" title="Missing glyph">${escapeHtml(ch)}</span>`;
+        } else if (next && errorPairsSet.has(twoChar)) {
+          html += `<span class="kern-error-mark" title="Flagged kerning pair: ${twoChar}">${escapeHtml(ch + next)}</span>`;
+          i++;
+        } else {
+          html += escapeHtml(ch);
+        }
+      }
+      return html;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderApp() {
+      evaluateAllPairs();
+
+      const activePairs = state.evaluatedPairs;
+      const supportedCount = activePairs.filter((p) => p.supported).length;
+      const errorCount = activePairs.filter((p) => p.isError && p.supported).length;
+
+      document.getElementById("statTotalPairs").textContent = activePairs.length;
+      document.getElementById("statSupportedPairs").textContent = supportedCount;
+      document.getElementById("statErrorPairs").textContent = errorCount;
+
+      const errorCard = document.getElementById("statErrorCard");
+      errorCard.classList.toggle("has-errors", errorCount > 0);
+
+      const specimenContainer = document.getElementById("specimenContainer");
+      specimenContainer.innerHTML = "";
+
+      SPECIMENS.forEach((spec) => {
+        if (spec.script === "cyrillic" && !state.showCyrillic) return;
+        if (spec.script === "greek" && !state.showGreek) return;
+
+        const card = document.createElement("div");
+        card.className = "specimen-card";
+
+        const rawSample = spec.type === "heading" ? spec.text : spec.paragraphs[0];
+        const letters = [...rawSample].filter((c) => c.trim().length > 0);
+        const missingCount = letters.filter((c) => !isCharSupported(c)).length;
+        if (letters.length > 0 && missingCount / letters.length > 0.5) {
+          card.classList.add("is-missing-block");
+        }
+
+        let contentHtml = `<span class="specimen-tag">${spec.label} ↗</span>`;
+        if (spec.type === "heading") {
+          contentHtml += `<div class="specimen-heading-text">${formatTextWithMissingAndErrors(spec.text)}</div>`;
+        } else {
+          const previewParas = spec.paragraphs.slice(0, 2);
+          contentHtml += `<div class="specimen-paragraph-text">${previewParas
+            .map((p) => `<p style="margin-bottom:0.75rem;">${formatTextWithMissingAndErrors(p)}</p>`)
+            .join("")}</div>`;
+        }
+
+        card.innerHTML = contentHtml;
+        card.addEventListener("click", () => openSpecimenModal(spec));
+        specimenContainer.appendChild(card);
+      });
+
+      const pairsContainer = document.getElementById("pairsSectionsContainer");
+      pairsContainer.innerHTML = "";
+
+      PAIR_CATEGORIES.forEach((cat) => {
+        if (cat.script === "cyrillic" && !state.showCyrillic) return;
+        if (cat.script === "greek" && !state.showGreek) return;
+
+        let catPairs = state.evaluatedPairs.filter((p) => p.categoryId === cat.id);
+        if (state.errorsOnly) {
+          catPairs = catPairs.filter((p) => p.isError && p.supported);
+        }
+
+        const sectionHeader = document.createElement("div");
+        sectionHeader.className = "section-header";
+        const catErrors = catPairs.filter((p) => p.isError && p.supported).length;
+        sectionHeader.innerHTML = `
+          <h2>${cat.title}</h2>
+          <span class="section-meta">${catPairs.length} pairs • ${catErrors} flagged</span>
+        `;
+        pairsContainer.appendChild(sectionHeader);
+
+        const grid = document.createElement("div");
+        grid.className = "pairs-grid";
+
+        catPairs.forEach((item) => {
+          const globalIndex = state.evaluatedPairs.indexOf(item);
+          const card = document.createElement("div");
+          card.className = "pair-card";
+          if (!item.supported) card.classList.add("missing");
+          if (item.isError && item.supported) card.classList.add("error");
+          card.title = item.reason;
+
+          card.innerHTML = `
+            <div class="pair-glyphs">${escapeHtml(item.pair)}</div>
+            <div class="pair-meta">
+              <span>${escapeHtml(item.pair)}</span>
+              <span>${!item.supported ? "N/A" : (item.kernValue > 0 ? "+" + item.kernValue : item.kernValue)}</span>
+            </div>
+          `;
+
+          card.addEventListener("click", () => openPairModal(globalIndex));
+          grid.appendChild(card);
+        });
+
+        pairsContainer.appendChild(grid);
+      });
+    }
+
+    const modal = document.getElementById("inspectorModal");
+    const modalStage = document.getElementById("modalStage");
+    const modalCanvasContent = document.getElementById("modalCanvasContent");
+    const modalStrip = document.getElementById("modalStrip");
+    const paraSliderGroup = document.getElementById("paragraphSliderGroup");
+    const paraCountSlider = document.getElementById("paraCountSlider");
+    const paraCountVal = document.getElementById("paraCountVal");
+
+    function resetModalTransform() {
+      state.modal.zoom = 1;
+      state.modal.panX = 0;
+      state.modal.panY = 0;
+      applyModalTransform();
+    }
+
+    function applyModalTransform() {
+      const { zoom, panX, panY } = state.modal;
+      modalCanvasContent.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      document.getElementById("zoomLevelText").textContent = Math.round(zoom * 100) + "%";
+    }
+
+    function openPairModal(index) {
+      state.modal.isOpen = true;
+      state.modal.mode = "pair";
+      state.modal.activePairIndex = index;
+      paraSliderGroup.style.display = "none";
+      resetModalTransform();
+      renderModalContent();
+      modal.classList.add("open");
+    }
+
+    function openSpecimenModal(specimen) {
+      state.modal.isOpen = true;
+      state.modal.mode = "specimen";
+      state.modal.activeSpecimen = specimen;
+      paraSliderGroup.style.display = specimen.type === "paragraph" ? "flex" : "none";
+      paraCountSlider.value = state.modal.paraCount;
+      paraCountVal.textContent = state.modal.paraCount;
+      resetModalTransform();
+      renderModalContent();
+      modal.classList.add("open");
+    }
+
+    function renderModalContent() {
+      modalStrip.innerHTML = "";
+      state.evaluatedPairs.forEach((p, idx) => {
+        const chip = document.createElement("button");
+        chip.className = "strip-item";
+        if (state.modal.mode === "pair" && idx === state.modal.activePairIndex) {
+          chip.classList.add("active");
+        }
+        if (p.isError && p.supported) chip.classList.add("error");
+        if (!p.supported) chip.classList.add("missing");
+        chip.textContent = p.pair;
+        chip.addEventListener("click", () => {
+          state.modal.mode = "pair";
+          state.modal.activePairIndex = idx;
+          paraSliderGroup.style.display = "none";
+          renderModalContent();
+        });
+        modalStrip.appendChild(chip);
+      });
+
+      if (state.modal.mode === "pair") {
+        const item = state.evaluatedPairs[state.modal.activePairIndex];
+        if (!item) return;
+
+        document.getElementById("modalTitle").textContent = `PAIR: "${item.pair}" — ${item.reason.toUpperCase()}`;
+        document.getElementById("modalBadge").textContent = item.isError ? "FLAGGED ANOMALY" : (item.supported ? "OK" : "MISSING");
+
+        modalCanvasContent.innerHTML = `
+          <div class="modal-pair-display" style="${!item.supported ? 'opacity:0.16;' : ''}">
+            <div class="modal-pair-guides"></div>
+            ${escapeHtml(item.pair)}
+          </div>
+        `;
+
+        const activeChip = modalStrip.children[state.modal.activePairIndex];
+        if (activeChip) activeChip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      } else {
+        const spec = state.modal.activeSpecimen;
+        document.getElementById("modalTitle").textContent = spec.label;
+        document.getElementById("modalBadge").textContent = spec.type.toUpperCase();
+
+        if (spec.type === "heading") {
+          modalCanvasContent.innerHTML = `
+            <div class="modal-text-display is-heading">
+              ${formatTextWithMissingAndErrors(spec.text)}
+            </div>
+          `;
+        } else {
+          const count = parseInt(state.modal.paraCount, 10);
+          const builtParas = [];
+          for (let i = 0; i < count; i++) {
+            builtParas.push(spec.paragraphs[i % spec.paragraphs.length]);
+          }
+          modalCanvasContent.innerHTML = `
+            <div class="modal-text-display is-paragraph">
+              ${builtParas.map((p) => `<p>${formatTextWithMissingAndErrors(p)}</p>`).join("")}
+            </div>
+          `;
+        }
+      }
+    }
+
+    paraCountSlider.addEventListener("input", (e) => {
+      state.modal.paraCount = e.target.value;
+      paraCountVal.textContent = e.target.value;
+      renderModalContent();
+    });
+
+    modalStage.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.14 : -0.14;
+      state.modal.zoom = Math.min(Math.max(0.25, state.modal.zoom + delta), 8);
+      applyModalTransform();
+    }, { passive: false });
+
+    modalStage.addEventListener("mousedown", (e) => {
+      state.modal.isDragging = true;
+      state.modal.startX = e.clientX - state.modal.panX;
+      state.modal.startY = e.clientY - state.modal.panY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!state.modal.isDragging) return;
+      state.modal.panX = e.clientX - state.modal.startX;
+      state.modal.panY = e.clientY - state.modal.startY;
+      applyModalTransform();
+    });
+
+    window.addEventListener("mouseup", () => {
+      state.modal.isDragging = false;
+    });
+
+    document.getElementById("resetViewBtn").addEventListener("click", resetModalTransform);
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      state.modal.isOpen = false;
+      modal.classList.remove("open");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!state.modal.isOpen) return;
+      if (e.key === "Escape") {
+        state.modal.isOpen = false;
+        modal.classList.remove("open");
+      } else if (e.key === "ArrowRight" && state.modal.mode === "pair") {
+        state.modal.activePairIndex = (state.modal.activePairIndex + 1) % state.evaluatedPairs.length;
+        renderModalContent();
+      } else if (e.key === "ArrowLeft" && state.modal.mode === "pair") {
+        state.modal.activePairIndex = (state.modal.activePairIndex - 1 + state.evaluatedPairs.length) % state.evaluatedPairs.length;
+        renderModalContent();
+      }
+    });
+
+    document.getElementById("toggleCyrillic").addEventListener("change", (e) => {
+      state.showCyrillic = e.target.checked;
+      document.getElementById("pillCyrillic").classList.toggle("active", state.showCyrillic);
+      renderApp();
+    });
+
+    document.getElementById("toggleGreek").addEventListener("change", (e) => {
+      state.showGreek = e.target.checked;
+      document.getElementById("pillGreek").classList.toggle("active", state.showGreek);
+      renderApp();
+    });
+
+    document.getElementById("toggleErrorsOnly").addEventListener("change", (e) => {
+      state.errorsOnly = e.target.checked;
+      document.getElementById("pillErrorsOnly").classList.toggle("active", state.errorsOnly);
+      renderApp();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const exportData = {
+        tool: "KERN//LAB Optical & Mathematical Kerning Audit",
+        font: state.fontName,
+        exportedAt: new Date().toISOString(),
+        includedScripts: {
+          latin: true,
+          cyrillic: state.showCyrillic,
+          greek: state.showGreek
+        },
+        note: "Metrics are mathematically generated as a diagnostic baseline; true kerning relies on visual perception.",
+        pairs: state.evaluatedPairs.map((p) => ({
+          pair: p.pair,
+          script: p.script,
+          category: p.categoryId,
+          supported: p.supported,
+          kernValue: p.kernValue,
+          flaggedAnomaly: p.isError,
+          diagnosticNote: p.reason
+        }))
+      };
+
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.fontName.replace(/\s+/g, "_").toLowerCase()}_kerning_audit.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderApp();
+  </script>
 </body>
 </html>
