@@ -3,166 +3,188 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KERN//QA — Typography &amp; Kerning Inspector</title>
+  <title>KERNLAB — Optical Kerning & Spacing QA</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark">K//QA</span>
-      <div>
-        <h1>KERN<span class="muted">//</span>QA</h1>
-        <p class="subtitle">Typeface Spacing, Kerning &amp; Multilingual Specimen Inspector</p>
-      </div>
+    <div class="topbar-left">
+      <span class="brand">KERNLAB</span>
+      <span class="version">v2.1</span>
+      <span id="font-status" class="status-pill">Default System Sans</span>
     </div>
-
-    <div class="controls">
-      <label class="btn btn-primary upload-btn" for="font-upload">
-        <span class="icon">↑</span> Upload Font (.ttf, .otf, .woff, .woff2)
-        <input id="font-upload" type="file" accept=".ttf,.otf,.woff,.woff2" hidden />
+    <div class="topbar-right">
+      <label class="btn btn-primary" for="font-upload">
+        <span>Load Font (.otf / .ttf / .woff2)</span>
+        <input type="file" id="font-upload" accept=".otf,.ttf,.woff,.woff2" hidden />
       </label>
-
-      <div class="control-group">
-        <label for="size-slider">Size <span id="size-val">48px</span></label>
-        <input id="size-slider" type="range" min="20" max="96" value="48" />
-      </div>
-
-      <div class="control-group">
-        <label for="tracking-slider">Tracking <span id="tracking-val">0em</span></label>
-        <input id="tracking-slider" type="range" min="-0.08" max="0.15" step="0.005" value="0" />
-      </div>
-
-      <button id="filter-errors-btn" class="btn btn-outline" aria-pressed="false">
-        Errors Only (<span id="error-count">0</span>)
-      </button>
-
-      <button id="export-btn" class="btn btn-outline">
-        Export QA JSON
-      </button>
-
-      <button id="theme-toggle" class="btn btn-icon" title="Toggle Monochrome Light/Dark">
-        ◐
-      </button>
+      <button id="theme-toggle" class="btn btn-ghost" title="Toggle Light/Dark Mode">Invert</button>
+      <button id="open-export-guide" class="btn btn-outline">Export QA JSON</button>
     </div>
   </header>
 
-  <section class="status-bar" id="drop-zone">
-    <div class="font-meta">
-      <span class="badge" id="font-name">Active Font: System Sans (Drop any font file anywhere to test)</span>
-      <span class="badge badge-outline" id="glyph-support">Detected Scripts: Latin Basic</span>
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-box">
+      <p class="drop-title">Drop Font File to Inspect</p>
+      <p class="drop-sub">Supports .OTF, .TTF, .WOFF, .WOFF2 — Local browser processing only</p>
     </div>
-    <div class="legend">
-      <span><i class="dot dot-ok"></i> Balanced</span>
-      <span><i class="dot dot-tight"></i> Collision / Tight</span>
-      <span><i class="dot dot-loose"></i> Excessive Gap</span>
-      <span><i class="dot dot-flagged"></i> Manual Flag</span>
-    </div>
-  </section>
-
-  <nav class="jump-nav" aria-label="Section Navigation">
-    <a href="#sec-specimens">Multilingual Headings &amp; Paragraphs</a>
-    <a href="#sec-uppercase">Uppercase (AA)</a>
-    <a href="#sec-lowercase">Lowercase (aa)</a>
-    <a href="#sec-mixed">Uppercase + Lowercase (Aa)</a>
-    <a href="#sec-punctuation">Punctuation &amp; Numerals</a>
-  </nav>
+  </div>
 
   <main class="container">
-    <!-- Multilingual Headings & Paragraphs -->
-    <section id="sec-specimens" class="panel">
-      <div class="panel-header">
-        <div>
-          <h2>Multilingual Headings &amp; Paragraphs</h2>
-          <p class="panel-desc">Automatically detects supported Unicode blocks in your uploaded font and renders live specimens.</p>
-        </div>
-        <div class="lang-pills" id="lang-pills"></div>
+    <!-- Controls & Script Coverage -->
+    <section class="control-bar">
+      <div class="control-group">
+        <span class="control-label">Detected Supported Scripts</span>
+        <div id="script-badges" class="script-badges"></div>
       </div>
 
-      <div id="specimen-list" class="specimen-grid"></div>
+      <div class="control-group sliders">
+        <label class="slider-item">
+          <span>Preview Size <strong id="size-val">44px</strong></span>
+          <input type="range" id="size-slider" min="24" max="84" value="44" />
+        </label>
+        <label class="slider-item">
+          <span>Tracking <strong id="tracking-val">0em</strong></span>
+          <input type="range" id="tracking-slider" min="-0.08" max="0.15" step="0.01" value="0" />
+        </label>
+        <label class="slider-item">
+          <span>Tight Gap Alert <strong id="tight-val">4%</strong></span>
+          <input type="range" id="tight-slider" min="1" max="15" value="4" />
+        </label>
+        <label class="slider-item">
+          <span>Loose Gap Alert <strong id="loose-val">32%</strong></span>
+          <input type="range" id="loose-slider" min="18" max="60" value="32" />
+        </label>
+      </div>
     </section>
 
-    <!-- Stacked Kerning Pair Sections (No Dropdowns) -->
-    <section id="sec-uppercase" class="panel pair-section" data-category="Uppercase">
-      <div class="panel-header">
-        <div>
-          <h2>Uppercase Kerning Pairs</h2>
-          <p class="panel-desc">Click any pair to open the full-screen loupe inspector with all Uppercase pairs pinned above.</p>
-        </div>
-        <span class="section-stats" id="stats-Uppercase"></span>
+    <!-- Editable Editorial Specimen -->
+    <section class="specimen-section">
+      <div class="section-header">
+        <h2>Editable Multilingual Specimen</h2>
+        <span class="hint">Click any block to edit live text. Only scripts supported by your font are shown.</span>
       </div>
-      <div class="pair-grid" id="grid-Uppercase"></div>
+      <div id="specimen-grid" class="specimen-grid"></div>
     </section>
 
-    <section id="sec-lowercase" class="panel pair-section" data-category="Lowercase">
-      <div class="panel-header">
-        <div>
-          <h2>Lowercase Kerning Pairs</h2>
-          <p class="panel-desc">Click any pair to open the full-screen loupe inspector with all Lowercase pairs pinned above.</p>
+    <!-- Stacked Kerning Pair Matrices -->
+    <section class="matrices-wrapper">
+      <div class="section-header">
+        <h2>Optical Kerning Pair Inspection</h2>
+        <div class="legend">
+          <span class="legend-item"><i class="dot dot-tight"></i> Collision / Too Tight</span>
+          <span class="legend-item"><i class="dot dot-loose"></i> Excessive Gap</span>
+          <span class="legend-item"><i class="dot dot-flag"></i> Manual Flag</span>
         </div>
-        <span class="section-stats" id="stats-Lowercase"></span>
       </div>
-      <div class="pair-grid" id="grid-Lowercase"></div>
-    </section>
 
-    <section id="sec-mixed" class="panel pair-section" data-category="Uppercase + Lowercase">
-      <div class="panel-header">
-        <div>
-          <h2>Uppercase + Lowercase Kerning Pairs</h2>
-          <p class="panel-desc">Click any pair to open the full-screen loupe inspector with all Uppercase + Lowercase pairs pinned above.</p>
-        </div>
-        <span class="section-stats" id="stats-Uppercase + Lowercase"></span>
-      </div>
-      <div class="pair-grid" id="grid-Uppercase + Lowercase"></div>
-    </section>
-
-    <section id="sec-punctuation" class="panel pair-section" data-category="Punctuation & Numerals">
-      <div class="panel-header">
-        <div>
-          <h2>Punctuation &amp; Numerals</h2>
-          <p class="panel-desc">Click any pair to open the full-screen loupe inspector with all Punctuation &amp; Numerals pinned above.</p>
-        </div>
-        <span class="section-stats" id="stats-Punctuation & Numerals"></span>
-      </div>
-      <div class="pair-grid" id="grid-Punctuation & Numerals"></div>
+      <div id="categories-container" class="categories-container"></div>
     </section>
   </main>
 
-  <!-- Full-Screen Pair Inspector Modal -->
-  <div id="pair-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-backdrop" id="modal-close-bg"></div>
-    <div class="modal-sheet">
-      <div class="modal-top-strip">
-        <div class="strip-header">
-          <span class="strip-label" id="modal-category-label">SECTION STRIP</span>
-          <span class="strip-hint">Click any pair in the strip to switch focus • ESC to close</span>
-        </div>
-        <div class="modal-strip-scroll" id="modal-section-strip"></div>
+  <!-- Full-Screen Pair Loupe Modal -->
+  <div id="loupe-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="loupe-backdrop"></div>
+    <div class="modal-card loupe-card">
+      <div class="modal-top-bar">
+        <div id="modal-category-strip" class="modal-category-strip"></div>
+        <button id="close-loupe" class="btn btn-ghost">Close [Esc]</button>
       </div>
 
-      <div class="modal-stage">
-        <div class="modal-toolbar">
-          <div>
-            <h3 id="modal-title">Pair Inspector: AV</h3>
-            <p id="modal-metrics" class="mono">Optical Gap: — | Status: —</p>
+      <div class="loupe-stage">
+        <div class="guide-line guide-cap"><span>CAP</span></div>
+        <div class="guide-line guide-x"><span>X-HEIGHT</span></div>
+        <div class="guide-line guide-base"><span>BASELINE</span></div>
+        <div id="loupe-glyphs" class="loupe-glyphs font-preview">AV</div>
+      </div>
+
+      <div class="loupe-footer">
+        <div class="loupe-meta">
+          <span id="loupe-pair-label" class="pair-code">Pair: AV (U+0041 U+0056)</span>
+          <span id="loupe-metric-label" class="metric-code">Min Optical Gap: 6.2%</span>
+          <span id="loupe-status-badge" class="status-tag">Balanced</span>
+        </div>
+        <div class="loupe-actions">
+          <button id="prev-pair" class="btn btn-outline">← Prev</button>
+          <button id="toggle-flag-btn" class="btn btn-primary">Flag Kerning Issue [F]</button>
+          <button id="next-pair" class="btn btn-outline">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export JSON Guide Pop-up Modal -->
+  <div id="export-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="export-backdrop"></div>
+    <div class="modal-card guide-card">
+      <div class="guide-header">
+        <div>
+          <h2>Export Kerning QA Report & Font Editor Guide</h2>
+          <p class="guide-sub">How to apply your flagged kerning pairs inside FontLab, Glyphs, or FontForge</p>
+        </div>
+        <button id="close-export-modal" class="btn btn-ghost">Close [Esc]</button>
+      </div>
+
+      <div class="guide-body">
+        <div class="guide-summary">
+          <div class="stat-box">
+            <span class="stat-num" id="export-auto-count">0</span>
+            <span class="stat-label">Auto-Detected Alerts</span>
           </div>
-          <div class="modal-actions">
-            <button id="modal-prev" class="btn btn-outline">← Prev</button>
-            <button id="modal-next" class="btn btn-outline">Next →</button>
-            <button id="modal-flag-btn" class="btn btn-primary">Flag Error</button>
-            <button id="modal-close" class="btn btn-icon" aria-label="Close modal">✕</button>
+          <div class="stat-box">
+            <span class="stat-num" id="export-flag-count">0</span>
+            <span class="stat-label">Manual Flags</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="export-script-count">0</span>
+            <span class="stat-label">Supported Scripts</span>
           </div>
         </div>
 
-        <div class="loupe-canvas-wrap">
-          <div class="baseline-guide"></div>
-          <div class="xheight-guide"></div>
-          <div id="loupe-glyphs" class="loupe-glyphs">AV</div>
+        <div class="editor-guides">
+          <article class="editor-box">
+            <h3>1. Glyphs (macOS)</h3>
+            <p>Open <strong>Window → Macro Panel</strong> (<code>Cmd + Opt + M</code>), paste the snippet below pointing to your downloaded JSON, and run it to open all flagged pairs in a new Edit tab:</p>
+            <pre><code>import json
+with open("/path/to/kernlab-qa.json") as f:
+    data = json.load(f)
+pairs = "  ".join(p["pair"] for p in data["flaggedPairs"])
+Glyphs.font.newTab(pairs)</code></pre>
+          </article>
+
+          <article class="editor-box">
+            <h3>2. FontLab 8 (macOS / Windows)</h3>
+            <p>Open <strong>Window → Panels → Scripting</strong> (or <strong>Classes & Kerning</strong>), load your JSON list, and generate a custom pair string for the Kerning panel:</p>
+            <pre><code>import json, fontlab as fl
+with open("/path/to/kernlab-qa.json") as f:
+    data = json.load(f)
+text = " ".join(p["pair"] for p in data["flaggedPairs"])
+print("Paste into Text Mode:", text)</code></pre>
+          </article>
+
+          <article class="editor-box">
+            <h3>3. FontForge (macOS / Windows / Linux)</h3>
+            <p>Open <strong>File → Execute Script</strong> (select <em>FF Python</em>) to jump directly to flagged glyph pairs or inspect their advance widths and kerning subtables:</p>
+            <pre><code>import json, fontforge
+with open("/path/to/kernlab-qa.json") as f:
+    data = json.load(f)
+for item in data["flaggedPairs"]:
+    print(item["pair"], item["leftUnicode"], item["rightUnicode"], item["status"])</code></pre>
+          </article>
         </div>
 
-        <div class="context-words">
-          <span class="mono muted">Context Words:</span>
-          <div id="modal-context-list" class="context-list"></div>
+        <div class="json-preview-wrap">
+          <div class="json-preview-header">
+            <span>JSON Payload Preview</span>
+            <button id="copy-json-btn" class="btn btn-ghost btn-sm">Copy JSON</button>
+          </div>
+          <pre id="json-preview-code" class="json-preview-code"></pre>
         </div>
+      </div>
+
+      <div class="guide-footer">
+        <button id="cancel-export-btn" class="btn btn-ghost">Cancel</button>
+        <button id="confirm-download-json" class="btn btn-primary">Download kernlab-qa.json</button>
       </div>
     </div>
   </div>
