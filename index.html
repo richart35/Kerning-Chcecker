@@ -24,6 +24,48 @@
       --user-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
+    body.dark-polarity {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-hover: #1f1f1f;
+      --ink: #f5f5f5;
+      --ink-muted: #a3a3a3;
+      --border: #2a2a2a;
+      --border-strong: #f5f5f5;
+      --error: #fb7185;
+      --error-bg: #2a0a12;
+      --warn: #fbbf24;
+      --warn-bg: #261a05;
+      --accent: #60a5fa;
+    }
+
+    body.dark-polarity header {
+      background: rgba(10, 10, 10, 0.88);
+    }
+
+    body.dark-polarity::before {
+      background-image: radial-gradient(#2e2e2e 1px, transparent 1px);
+    }
+
+    body.dark-polarity .modal-stage {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+    }
+
+    body.dark-polarity .modal-text-display:focus {
+      background: rgba(20, 20, 20, 0.9);
+    }
+
+    body.dark-polarity .modal-hint {
+      background: rgba(20, 20, 20, 0.9);
+    }
+
+    body.dark-polarity .btn-primary:hover {
+      background: #d4d4d4;
+      color: #0a0a0a;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -49,6 +91,30 @@
       opacity: 0.45;
       pointer-events: none;
       z-index: -1;
+    }
+
+    .bg-glyph-watermark {
+      position: fixed;
+      right: -4vw;
+      bottom: -8vh;
+      font-family: var(--user-font);
+      font-size: clamp(24rem, 48vw, 52rem);
+      line-height: 0.85;
+      color: var(--ink);
+      opacity: 0.032;
+      pointer-events: none;
+      user-select: none;
+      z-index: -1;
+      animation: bgGlyphFloat 18s ease-in-out infinite;
+    }
+
+    body.dark-polarity .bg-glyph-watermark {
+      opacity: 0.04;
+    }
+
+    @keyframes bgGlyphFloat {
+      0%, 100% { transform: translateY(0px) rotate(-3deg) scale(1); }
+      50% { transform: translateY(-22px) rotate(2deg) scale(1.03); }
     }
 
     header {
@@ -488,6 +554,13 @@
       gap: 0.75rem;
     }
 
+    .modal-controls .btn,
+    .modal-controls .toggle-pill,
+    .modal-controls .control-group {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .control-group {
       display: flex;
       align-items: center;
@@ -594,6 +667,33 @@
 
     .kern-shift-glyph {
       transition: margin-left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .context-glyph {
+      opacity: 0.38;
+      transition: opacity 0.15s ease;
+    }
+
+    .context-glyph.solid-context {
+      opacity: 1;
+    }
+
+    .all-pairs-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .all-pairs-search {
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 0.45rem 0.75rem;
+      font-family: monospace;
+      font-size: 0.82rem;
+      min-width: 220px;
     }
 
     .modal-pair-guides {
@@ -712,6 +812,7 @@
       flex: 0 0 auto;
       border: 1px solid var(--border);
       background: var(--bg);
+      color: var(--ink);
       padding: 0.35rem 0.65rem;
       font-family: var(--user-font);
       font-size: 1.15rem;
@@ -1064,6 +1165,7 @@
   </style>
 </head>
 <body>
+  <div class="bg-glyph-watermark" aria-hidden="true">&amp;</div>
 
   <header>
     <div class="brand">
@@ -1092,6 +1194,11 @@
         <span>HIGHLIGHT ERRORS ONLY</span>
       </label>
 
+      <label class="toggle-pill" id="pillPolarity">
+        <input type="checkbox" id="togglePolarity" />
+        <span>DARK POLARITY</span>
+      </label>
+
       <button class="btn" id="exportBtn">↓ EXPORT REPORT (.JSON)</button>
       <button class="btn btn-primary" onclick="document.getElementById('fontInput').click()">+ LOAD FONT</button>
       <input type="file" id="fontInput" accept=".ttf,.otf,.woff" hidden />
@@ -1107,7 +1214,7 @@
         </p>
         <div class="dropzone" id="dropzone" onclick="document.getElementById('fontInput').click()">
           <span>Drop your .TTF, .OTF, or .WOFF file here — or click to browse</span>
-          <small>100% client-side OpenType GPOS &amp; kern table analysis</small>
+          <small>100% client-side OpenType GPOS &amp; kern table analysis (.WOFF2 not supported)</small>
         </div>
       </div>
 
@@ -1157,6 +1264,9 @@
     <section class="classes-guide-box">
       <div class="classes-guide-note">
         <strong>Recommended Kerning Classes Setup (Latin Extended)</strong>
+        <p>
+          <strong>Set Your Metrics &amp; Sidebearings First:</strong> Proper glyph spacing and consistent sidebearings (starting from control letters like <code>H</code>, <code>O</code>, <code>n</code>, and <code>o</code>) are far more important than adding hundreds of kerning pairs. Establishing balanced sidebearings creates your typeface's base rhythm and eliminates most spacing issues—leaving kerning only for true exceptions like diagonals and overhangs.
+        </p>
         <p>
           For these class-based kerning strings to work cleanly in FontLab, Glyphs, or FontForge, group your glyphs into Left-Side and Right-Side kerning classes first so adjustments propagate across accented and structurally similar characters.
         </p>
@@ -1244,10 +1354,21 @@
       <div class="modal-controls">
         <div class="control-group" id="customPairGroup" style="display:none;">
           <label for="customPairInput">PAIR:</label>
-          <input type="text" id="customPairInput" maxlength="2" placeholder="AV" style="width:3rem;text-align:center;font-family:monospace;font-weight:700;border:1px solid var(--border);padding:0.15rem;" />
+          <input type="text" id="customPairInput" maxlength="2" placeholder="AV" style="width:3rem;text-align:center;font-family:monospace;font-weight:700;border:1px solid var(--border);padding:0.15rem;background:var(--bg);color:var(--ink);" />
+        </div>
+
+        <div class="control-group" id="contextFrameGroup" style="display:none;">
+          <label for="contextFrameSelect">CONTEXT:</label>
+          <select id="contextFrameSelect" style="font-family:monospace;font-size:0.78rem;background:var(--bg);color:var(--ink);border:1px solid var(--border);padding:0.15rem 0.35rem;">
+            <option value="none">None</option>
+            <option value="HH">HH__HH</option>
+            <option value="nn">nn__nn</option>
+            <option value="OO">OO__OO</option>
+          </select>
         </div>
 
         <button class="btn active-toggle" id="toggleKernBtn">KERN: ON</button>
+        <button class="btn" id="toggleSolidContextBtn" style="display:none;" title="Hold Spacebar for Solid Context">SOLID CONTEXT: OFF</button>
         <button class="btn" id="toggleSidebearingsBtn" style="display:none;">SHOW SIDEBEARINGS</button>
 
         <div class="control-group" id="sizePresetGroup" style="display:none;">
@@ -1256,6 +1377,17 @@
           <button class="preset-chip" data-size="18px">18px</button>
           <button class="preset-chip" data-size="36px">36px</button>
           <button class="preset-chip" data-size="72px">72px</button>
+        </div>
+
+        <div class="control-group" id="trackingGroup" style="display:none;">
+          <label for="trackingSlider">TRACK: <strong id="trackingVal">0</strong></label>
+          <input type="range" id="trackingSlider" min="-50" max="150" step="5" value="0" />
+        </div>
+
+        <div class="control-group" id="otFeaturesGroup" style="display:none;">
+          <button class="preset-chip active" id="otLigaBtn" title="Standard Ligatures">LIGA</button>
+          <button class="preset-chip" id="otSmcpBtn" title="Small Caps">SMCP</button>
+          <button class="preset-chip" id="otOnumBtn" title="Oldstyle Figures">ONUM</button>
         </div>
 
         <div class="control-group" id="paragraphSliderGroup" style="display:none;">
@@ -1267,6 +1399,11 @@
           <span>ZOOM: <strong id="zoomLevelText">100%</strong></span>
           <button class="btn" style="padding:0.2rem 0.5rem;" id="resetViewBtn">RESET VIEW</button>
         </div>
+
+        <label class="toggle-pill" id="modalPillPolarity">
+          <input type="checkbox" id="modalTogglePolarity" />
+          <span>DARK POLARITY</span>
+        </label>
 
         <button class="btn btn-primary" id="closeModalBtn">✕ CLOSE (ESC)</button>
       </div>
@@ -1550,6 +1687,9 @@
       showCyrillic: true,
       showGreek: true,
       errorsOnly: false,
+      darkPolarity: false,
+      allPairsSearch: "",
+      allPairsFilter: "all",
       evaluatedPairs: [],
       allFontPairs: [],
       modal: {
@@ -1559,7 +1699,13 @@
         customPairItem: null,
         activeSpecimen: null,
         kernEnabled: true,
+        solidContext: false,
         showSidebearings: false,
+        contextFrame: "none",
+        tracking: 0,
+        otLiga: true,
+        otSmcp: false,
+        otOnum: false,
         paraCount: 3,
         zoom: 1,
         panX: 0,
@@ -1611,11 +1757,118 @@
         document.getElementById("activeFontBadge").textContent = state.fontName.toUpperCase();
         document.getElementById("statFontName").textContent = state.fontName;
 
+        extractAllFontKerningPairs();
         evaluateAllPairs();
         renderApp();
       } catch (err) {
         console.error("Failed to load font file:", err);
       }
+    }
+
+    function getGposKerningValue(g1, g2) {
+      if (!state.otFont) return 0;
+      const kern = state.otFont.getKerningValue(g1, g2);
+      if (kern !== 0) return kern;
+
+      const gpos = state.otFont.tables?.gpos;
+      if (!gpos || !gpos.lookups) return 0;
+
+      for (const lookup of gpos.lookups) {
+        if (lookup.lookupType !== 2 && lookup.lookupType !== 9) continue;
+        const subtables = lookup.subtables || [];
+        for (const sub of subtables) {
+          if (sub.format === 1 && sub.coverage && sub.pairSets) {
+            const idx1 = getCoverageIndex(sub.coverage, g1.index);
+            if (idx1 !== -1 && sub.pairSets[idx1]) {
+              for (const pair of sub.pairSets[idx1]) {
+                if (pair.secondGlyph === g2.index && pair.value1 && typeof pair.value1.xAdvance === "number") {
+                  return pair.value1.xAdvance;
+                }
+              }
+            }
+          }
+        }
+      }
+      return 0;
+    }
+
+    function getCoverageIndex(coverage, glyphIndex) {
+      if (!coverage) return -1;
+      if (coverage.format === 1 && coverage.glyphs) {
+        return coverage.glyphs.indexOf(glyphIndex);
+      }
+      if (coverage.format === 2 && coverage.ranges) {
+        for (const range of coverage.ranges) {
+          if (glyphIndex >= range.start && glyphIndex <= range.end) {
+            return range.index + (glyphIndex - range.start);
+          }
+        }
+      }
+      return -1;
+    }
+
+    function extractAllFontKerningPairs() {
+      state.allFontPairs = [];
+      if (!state.otFont) return;
+
+      const upm = state.otFont.unitsPerEm || 1000;
+      const seen = new Set();
+      const glyphToChar = new Map();
+
+      for (let i = 0; i < state.otFont.glyphs.length; i++) {
+        const g = state.otFont.glyphs.get(i);
+        if (g && g.unicode) {
+          glyphToChar.set(i, String.fromCodePoint(g.unicode));
+        }
+      }
+
+      const addPair = (idx1, idx2, val) => {
+        if (val === 0) return;
+        const c1 = glyphToChar.get(idx1);
+        const c2 = glyphToChar.get(idx2);
+        if (!c1 || !c2) return;
+        const pairStr = c1 + c2;
+        if (seen.has(pairStr)) return;
+        seen.add(pairStr);
+        const normalized = Math.round((val / upm) * 1000);
+        const isExtreme = Math.abs(normalized) > 220;
+        state.allFontPairs.push({
+          pair: pairStr,
+          categoryId: "all-font",
+          supported: true,
+          kernValue: normalized,
+          isError: isExtreme,
+          reason: isExtreme ? `EXTREME KERN (${normalized} u)` : `Kern: ${normalized} u`
+        });
+      };
+
+      const gpos = state.otFont.tables?.gpos;
+      if (gpos && gpos.lookups) {
+        for (const lookup of gpos.lookups) {
+          if (lookup.lookupType !== 2 && lookup.lookupType !== 9) continue;
+          for (const sub of lookup.subtables || []) {
+            if (sub.format === 1 && sub.coverage && sub.pairSets) {
+              const firstGlyphs = sub.coverage.glyphs || [];
+              firstGlyphs.forEach((g1Idx, i) => {
+                const pairSet = sub.pairSets[i] || [];
+                for (const p of pairSet) {
+                  const val = p.value1?.xAdvance || 0;
+                  addPair(g1Idx, p.secondGlyph, val);
+                }
+              });
+            }
+          }
+        }
+      }
+
+      if (state.allFontPairs.length === 0 && state.otFont.kerningPairs) {
+        for (const [key, val] of Object.entries(state.otFont.kerningPairs)) {
+          const [id1, id2] = key.split(",").map(Number);
+          addPair(id1, id2, val);
+        }
+      }
+
+      state.allFontPairs = state.allFontPairs.slice(0, 600);
     }
 
     function isCharSupported(ch) {
@@ -1636,199 +1889,12 @@
       return { lsb, rsb, adv: Math.round(adv) };
     }
 
-    function getCoverageIndex(coverage, glyphId) {
-      if (!coverage) return -1;
-      if (coverage.format === 1 && Array.isArray(coverage.glyphs)) {
-        return coverage.glyphs.indexOf(glyphId);
-      }
-      if (coverage.format === 2 && Array.isArray(coverage.ranges)) {
-        for (let i = 0; i < coverage.ranges.length; i++) {
-          const r = coverage.ranges[i];
-          if (glyphId >= r.start && glyphId <= r.end) {
-            return r.index + (glyphId - r.start);
-          }
-        }
-      }
-      return -1;
-    }
-
-    function getClassDefValue(classDef, glyphId) {
-      if (!classDef) return 0;
-      if (classDef.format === 1) {
-        const idx = glyphId - classDef.startGlyph;
-        if (idx >= 0 && idx < classDef.classes.length) return classDef.classes[idx];
-      } else if (classDef.format === 2 && Array.isArray(classDef.ranges)) {
-        for (let i = 0; i < classDef.ranges.length; i++) {
-          const r = classDef.ranges[i];
-          if (glyphId >= r.start && glyphId <= r.end) return r.classId;
-        }
-      }
-      return 0;
-    }
-
-    function getGposKerning(g1, g2) {
-      if (!state.otFont || !g1 || !g2) return { kern: 0, side: "none", source: "none" };
-      const gpos = state.otFont.tables && state.otFont.tables.gpos;
-      if (gpos && Array.isArray(gpos.lookups)) {
-        for (let i = 0; i < gpos.lookups.length; i++) {
-          let lookup = gpos.lookups[i];
-          let subtables = lookup.subtables || [];
-          if (lookup.lookupType === 9) {
-            subtables = subtables.filter((s) => s.extensionLookupType === 2).map((s) => s.extension);
-          } else if (lookup.lookupType !== 2) {
-            continue;
-          }
-          for (let j = 0; j < subtables.length; j++) {
-            const st = subtables[j];
-            if (!st) continue;
-            const covIdx = getCoverageIndex(st.coverage, g1.index);
-            if (covIdx < 0) continue;
-
-            if (st.posFormat === 1 && st.pairSets && st.pairSets[covIdx]) {
-              const pairSet = st.pairSets[covIdx];
-              for (let k = 0; k < pairSet.length; k++) {
-                if (pairSet[k].secondGlyph === g2.index) {
-                  const v1 = pairSet[k].value1?.xAdvance || 0;
-                  const v2 = pairSet[k].value2?.xPlacement || 0;
-                  const side = v1 && v2 ? "both" : v1 ? "left" : v2 ? "right" : "none";
-                  return { kern: v1 + v2, side, source: "GPOS" };
-                }
-              }
-            } else if (st.posFormat === 2 && st.classRecords) {
-              const c1 = getClassDefValue(st.classDef1, g1.index);
-              const c2 = getClassDefValue(st.classDef2, g2.index);
-              const rec = st.classRecords[c1] && st.classRecords[c1][c2];
-              if (rec) {
-                const v1 = rec.value1?.xAdvance || 0;
-                const v2 = rec.value2?.xPlacement || 0;
-                if (v1 !== 0 || v2 !== 0) {
-                  const side = v1 && v2 ? "both" : v1 ? "left" : "right";
-                  return { kern: v1 + v2, side, source: "GPOS" };
-                }
-              }
-            }
-          }
-        }
-      }
-      const legacy = state.otFont.getKerningValue(g1, g2);
-      if (legacy !== 0) {
-        return { kern: legacy, side: "left", source: "kern" };
-      }
-      return { kern: 0, side: "none", source: "none" };
-    }
-
-    function extractAllFontKerningPairs() {
-      const results = [];
-      if (!state.otFont) return results;
-      const seen = new Set();
-      const upm = state.otFont.unitsPerEm || 1000;
-      const MAX_PAIRS = 600;
-
-      const glyphToChar = (gid) => {
-        const g = state.otFont.glyphs.get(gid);
-        return g && g.unicode ? String.fromCodePoint(g.unicode) : null;
-      };
-
-      const addPair = (gid1, gid2, v1, v2, source) => {
-        if (results.length >= MAX_PAIRS) return;
-        if (v1 === 0 && v2 === 0) return;
-        const ch1 = glyphToChar(gid1);
-        const ch2 = glyphToChar(gid2);
-        if (!ch1 || !ch2) return;
-        const pairStr = ch1 + ch2;
-        if (seen.has(pairStr)) return;
-        seen.add(pairStr);
-        const norm = Math.round(((v1 + v2) / upm) * 1000);
-        const side = v1 && v2 ? "both" : v1 ? "left" : "right";
-        results.push({
-          pair: pairStr,
-          categoryId: "all-font",
-          supported: true,
-          kernValue: norm,
-          kernSide: side,
-          kernSource: source,
-          isError: Math.abs(norm) > 220,
-          reason: `${source} (${side}): ${norm} u`
-        });
-      };
-
-      const gpos = state.otFont.tables && state.otFont.tables.gpos;
-      if (gpos && Array.isArray(gpos.lookups)) {
-        for (const lookup of gpos.lookups) {
-          let subtables = lookup.subtables || [];
-          if (lookup.lookupType === 9) {
-            subtables = subtables.filter((s) => s.extensionLookupType === 2).map((s) => s.extension);
-          } else if (lookup.lookupType !== 2) {
-            continue;
-          }
-          for (const st of subtables) {
-            if (!st) continue;
-            if (st.posFormat === 1 && st.coverage && st.pairSets) {
-              const glyphs1 = st.coverage.glyphs || [];
-              for (let i = 0; i < glyphs1.length; i++) {
-                const pSet = st.pairSets[i] || [];
-                for (const rec of pSet) {
-                  addPair(glyphs1[i], rec.secondGlyph, rec.value1?.xAdvance || 0, rec.value2?.xPlacement || 0, "GPOS");
-                  if (results.length >= MAX_PAIRS) return results;
-                }
-              }
-            } else if (st.posFormat === 2 && st.classRecords) {
-              const class1Glyphs = {};
-              const class2Glyphs = {};
-              const numGlyphs = state.otFont.numGlyphs || 0;
-              for (let gid = 0; gid < numGlyphs; gid++) {
-                if (!glyphToChar(gid)) continue;
-                const c1 = getClassDefValue(st.classDef1, gid);
-                const c2 = getClassDefValue(st.classDef2, gid);
-                if (!class1Glyphs[c1]) class1Glyphs[c1] = [];
-                if (!class2Glyphs[c2]) class2Glyphs[c2] = [];
-                class1Glyphs[c1].push(gid);
-                class2Glyphs[c2].push(gid);
-              }
-              for (let c1 = 0; c1 < st.classRecords.length; c1++) {
-                const row = st.classRecords[c1];
-                const g1List = class1Glyphs[c1];
-                if (!row || !g1List) continue;
-                for (let c2 = 0; c2 < row.length; c2++) {
-                  const rec = row[c2];
-                  const g2List = class2Glyphs[c2];
-                  if (!rec || !g2List) continue;
-                  const v1 = rec.value1?.xAdvance || 0;
-                  const v2 = rec.value2?.xPlacement || 0;
-                  if (v1 === 0 && v2 === 0) continue;
-                  for (const gid1 of g1List) {
-                    for (const gid2 of g2List) {
-                      addPair(gid1, gid2, v1, v2, "GPOS");
-                      if (results.length >= MAX_PAIRS) return results;
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      if (state.otFont.kerningPairs) {
-        for (const [key, val] of Object.entries(state.otFont.kerningPairs)) {
-          if (val === 0) continue;
-          const [g1, g2] = key.split(",").map(Number);
-          addPair(g1, g2, val, 0, "kern");
-          if (results.length >= MAX_PAIRS) return results;
-        }
-      }
-
-      return results;
-    }
-
     function evaluatePair(pairStr, categoryId) {
       const c1 = pairStr[0];
       const c2 = pairStr[1];
       const supported = isCharSupported(c1) && isCharSupported(c2);
 
       let kernValue = 0;
-      let kernSide = "none";
-      let kernSource = "none";
       let isError = false;
       let reason = "Balanced";
 
@@ -1839,29 +1905,25 @@
       } else if (state.otFont) {
         const g1 = state.otFont.charToGlyph(c1);
         const g2 = state.otFont.charToGlyph(c2);
-        const gposRes = getGposKerning(g1, g2);
-        kernValue = gposRes.kern;
-        kernSide = gposRes.side;
-        kernSource = gposRes.source;
+        const rawKern = getGposKerningValue(g1, g2);
 
         const upm = state.otFont.unitsPerEm || 1000;
-        const normalizedKern = Math.round((kernValue / upm) * 1000);
-
+        const normalizedKern = Math.round((rawKern / upm) * 1000);
         const sb1 = getGlyphSidebearings(c1);
         const sb2 = getGlyphSidebearings(c2);
-        const netGap = sb1 && sb2 ? sb1.rsb + sb2.lsb + normalizedKern : 0;
+        const netGap = sb1 && sb2 ? sb1.rsb + sb2.lsb + normalizedKern : null;
 
-        if (sb1 && sb2 && netGap < -40) {
+        if (tightExpected.test(pairStr) && normalizedKern === 0) {
           isError = true;
-          reason = `TOO CLOSE — Collision / tight overlap (${netGap} u)`;
-        } else if (tightExpected.test(pairStr) && normalizedKern === 0 && netGap > 80) {
+          reason = "TOO FAR — Zero kern on diagonal/overhang pair";
+        } else if (netGap !== null && netGap < -40) {
           isError = true;
-          reason = `TOO FAR — Wide optical gap (${netGap} u, 0 kern)`;
+          reason = `TOO CLOSE — Net gap ${netGap} u`;
         } else if (Math.abs(normalizedKern) > 220) {
           isError = true;
-          reason = `EXTREME KERN — Unusually large adjustment (${normalizedKern} u)`;
+          reason = `EXTREME KERN — ${normalizedKern} u`;
         } else {
-          reason = normalizedKern !== 0 ? `${kernSource} (${kernSide}): ${normalizedKern}` : "No kern needed";
+          reason = normalizedKern !== 0 ? `Kern: ${normalizedKern} u` : "No kern needed";
         }
         kernValue = normalizedKern;
       } else {
@@ -1872,8 +1934,7 @@
           reason = "TOO FAR — Optical gap detected (0 u)";
         } else if (tightExpected.test(pairStr)) {
           kernValue = -65;
-          kernSide = "left";
-          reason = "Kern (left): -65";
+          reason = "Kern: -65 u";
         }
       }
 
@@ -1882,8 +1943,6 @@
         categoryId,
         supported,
         kernValue,
-        kernSide,
-        kernSource,
         isError,
         reason
       };
@@ -1903,7 +1962,6 @@
           });
         });
       });
-      state.allFontPairs = extractAllFontKerningPairs();
     }
 
     function formatTextWithMissingAndErrors(text) {
@@ -2038,28 +2096,70 @@
         pairsContainer.appendChild(allSectionHeader);
 
         if (state.allFontPairs.length > 0) {
+          const controlsDiv = document.createElement("div");
+          controlsDiv.className = "all-pairs-controls";
+          controlsDiv.innerHTML = `
+            <input type="text" class="all-pairs-search" id="allPairsSearchInput" placeholder="Filter pairs (e.g. T, AV)..." value="${escapeHtml(state.allPairsSearch)}" />
+            <button class="preset-chip ${state.allPairsFilter === 'all' ? 'active' : ''}" data-filter="all">ALL</button>
+            <button class="preset-chip ${state.allPairsFilter === 'negative' ? 'active' : ''}" data-filter="negative">NEGATIVE (-)</button>
+            <button class="preset-chip ${state.allPairsFilter === 'positive' ? 'active' : ''}" data-filter="positive">POSITIVE (+)</button>
+            <button class="preset-chip ${state.allPairsFilter === 'flagged' ? 'active' : ''}" data-filter="flagged">FLAGGED</button>
+          `;
+          pairsContainer.appendChild(controlsDiv);
+
           const allGrid = document.createElement("div");
           allGrid.className = "pairs-grid";
-          state.allFontPairs.forEach((item) => {
-            const card = document.createElement("div");
-            card.className = "pair-card";
-            if (item.isError) card.classList.add("error");
-            card.title = item.reason;
-            card.innerHTML = `
-              <div class="pair-glyphs">${escapeHtml(item.pair)}</div>
-              <div class="pair-meta">
-                <span>${escapeHtml(item.pair)}</span>
-                <span>${item.kernValue > 0 ? "+" + item.kernValue : item.kernValue}</span>
-              </div>
-            `;
-            card.addEventListener("click", () => openCustomPairModal(item));
-            allGrid.appendChild(card);
+
+          const renderAllPairsGrid = () => {
+            allGrid.innerHTML = "";
+            const q = state.allPairsSearch.trim().toLowerCase();
+            const filtered = state.allFontPairs.filter((item) => {
+              if (q && !item.pair.toLowerCase().includes(q)) return false;
+              if (state.allPairsFilter === "negative" && item.kernValue >= 0) return false;
+              if (state.allPairsFilter === "positive" && item.kernValue <= 0) return false;
+              if (state.allPairsFilter === "flagged" && !item.isError) return false;
+              return true;
+            });
+
+            filtered.forEach((item) => {
+              const card = document.createElement("div");
+              card.className = "pair-card";
+              if (item.isError) card.classList.add("error");
+              card.title = item.reason;
+              card.innerHTML = `
+                <div class="pair-glyphs">${escapeHtml(item.pair)}</div>
+                <div class="pair-meta">
+                  <span>${escapeHtml(item.pair)}</span>
+                  <span>${item.kernValue > 0 ? "+" + item.kernValue : item.kernValue}</span>
+                </div>
+              `;
+              card.addEventListener("click", () => openCustomPairModal(item));
+              allGrid.appendChild(card);
+            });
+          };
+
+          controlsDiv.querySelector("#allPairsSearchInput").addEventListener("input", (e) => {
+            state.allPairsSearch = e.target.value;
+            renderAllPairsGrid();
           });
+
+          controlsDiv.querySelectorAll(".preset-chip").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.allPairsFilter = btn.dataset.filter;
+              controlsDiv.querySelectorAll(".preset-chip").forEach((b) => b.classList.remove("active"));
+              btn.classList.add("active");
+              renderAllPairsGrid();
+            });
+          });
+
+          renderAllPairsGrid();
           pairsContainer.appendChild(allGrid);
         } else {
           const emptyNote = document.createElement("p");
-          emptyNote.style.cssText = "font-family:monospace;font-size:0.85rem;color:var(--ink-muted);padding:1rem 0;";
-          emptyNote.textContent = "No explicit GPOS or kern table pairs found in this font.";
+          emptyNote.style.fontFamily = "monospace";
+          emptyNote.style.fontSize = "0.85rem";
+          emptyNote.style.color = "var(--ink-muted)";
+          emptyNote.textContent = "No explicit single-pair kerning entries found in GPOS or kern tables.";
           pairsContainer.appendChild(emptyNote);
         }
       }
@@ -2074,10 +2174,20 @@
     const paraCountVal = document.getElementById("paraCountVal");
     const presetBar = document.getElementById("presetBar");
     const toggleSidebearingsBtn = document.getElementById("toggleSidebearingsBtn");
+    const toggleSolidContextBtn = document.getElementById("toggleSolidContextBtn");
     const toggleKernBtn = document.getElementById("toggleKernBtn");
     const customPairGroup = document.getElementById("customPairGroup");
     const customPairInput = document.getElementById("customPairInput");
+    const contextFrameGroup = document.getElementById("contextFrameGroup");
+    const contextFrameSelect = document.getElementById("contextFrameSelect");
     const sizePresetGroup = document.getElementById("sizePresetGroup");
+    const trackingGroup = document.getElementById("trackingGroup");
+    const trackingSlider = document.getElementById("trackingSlider");
+    const trackingVal = document.getElementById("trackingVal");
+    const otFeaturesGroup = document.getElementById("otFeaturesGroup");
+    const otLigaBtn = document.getElementById("otLigaBtn");
+    const otSmcpBtn = document.getElementById("otSmcpBtn");
+    const otOnumBtn = document.getElementById("otOnumBtn");
     const modalHint = document.getElementById("modalHint");
 
     function buildPresetBar() {
@@ -2103,40 +2213,6 @@
     }
     buildPresetBar();
 
-    function getCaretOffset(el) {
-      const sel = window.getSelection();
-      if (!sel || sel.rangeCount === 0) return 0;
-      const range = sel.getRangeAt(0);
-      const preRange = range.cloneRange();
-      preRange.selectNodeContents(el);
-      preRange.setEnd(range.endContainer, range.endOffset);
-      return preRange.toString().length;
-    }
-
-    function setCaretOffset(el, offset) {
-      const sel = window.getSelection();
-      if (!sel) return;
-      const range = document.createRange();
-      let current = 0;
-      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
-      let node;
-      while ((node = walker.nextNode())) {
-        const len = node.textContent.length;
-        if (current + len >= offset) {
-          range.setStart(node, Math.max(0, offset - current));
-          range.collapse(true);
-          sel.removeAllRanges();
-          sel.addRange(range);
-          return;
-        }
-        current += len;
-      }
-      range.selectNodeContents(el);
-      range.collapse(false);
-      sel.removeAllRanges();
-      sel.addRange(range);
-    }
-
     function resetModalTransform() {
       state.modal.zoom = 1;
       state.modal.panX = 0;
@@ -2157,10 +2233,14 @@
       state.modal.customPairItem = null;
       paraSliderGroup.style.display = "none";
       sizePresetGroup.style.display = "none";
+      trackingGroup.style.display = "none";
+      otFeaturesGroup.style.display = "none";
       customPairGroup.style.display = "flex";
+      contextFrameGroup.style.display = "flex";
       presetBar.classList.remove("visible");
       toggleSidebearingsBtn.style.display = "inline-flex";
-      modalHint.textContent = "Scroll wheel to Zoom • Click & drag to Pan • ← / → to switch pairs";
+      toggleSolidContextBtn.style.display = state.modal.contextFrame !== "none" ? "inline-flex" : "none";
+      modalHint.textContent = "Scroll wheel to Zoom • Click & drag to Pan • Hold Spacebar: Solid Context • ← / → to switch pairs";
       resetModalTransform();
       renderModalContent();
       modal.classList.add("open");
@@ -2172,11 +2252,15 @@
       state.modal.customPairItem = item;
       paraSliderGroup.style.display = "none";
       sizePresetGroup.style.display = "none";
+      trackingGroup.style.display = "none";
+      otFeaturesGroup.style.display = "none";
       customPairGroup.style.display = "flex";
+      contextFrameGroup.style.display = "flex";
       customPairInput.value = item.pair;
       presetBar.classList.remove("visible");
       toggleSidebearingsBtn.style.display = "inline-flex";
-      modalHint.textContent = "Scroll wheel to Zoom • Click & drag to Pan";
+      toggleSolidContextBtn.style.display = state.modal.contextFrame !== "none" ? "inline-flex" : "none";
+      modalHint.textContent = "Scroll wheel to Zoom • Click & drag to Pan • Hold Spacebar: Solid Context";
       resetModalTransform();
       renderModalContent();
       modal.classList.add("open");
@@ -2189,14 +2273,20 @@
       state.modal.customPairItem = null;
       paraSliderGroup.style.display = specimen.type === "paragraph" ? "flex" : "none";
       sizePresetGroup.style.display = "flex";
+      trackingGroup.style.display = "flex";
+      otFeaturesGroup.style.display = "flex";
       customPairGroup.style.display = "none";
+      contextFrameGroup.style.display = "none";
       presetBar.classList.toggle("visible", !specimen.readonly);
       toggleSidebearingsBtn.style.display = "none";
+      toggleSolidContextBtn.style.display = "none";
       modalHint.textContent = specimen.readonly
         ? "Read-only proofing view • Scroll wheel to Zoom • Drag background to Pan"
         : "Click text to edit directly • Scroll wheel to Zoom • Drag background to Pan";
       paraCountSlider.value = state.modal.paraCount;
       paraCountVal.textContent = state.modal.paraCount;
+      trackingSlider.value = state.modal.tracking;
+      trackingVal.textContent = state.modal.tracking;
       presetBar.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
       resetModalTransform();
       renderModalContent();
@@ -2204,10 +2294,6 @@
     }
 
     function renderModalContent() {
-      modalCanvasContent.classList.toggle("kern-off", !state.modal.kernEnabled);
-      toggleKernBtn.classList.toggle("active-toggle", state.modal.kernEnabled);
-      toggleKernBtn.textContent = state.modal.kernEnabled ? "KERN: ON" : "KERN: OFF";
-
       modalStrip.innerHTML = "";
       state.evaluatedPairs.forEach((p, idx) => {
         const chip = document.createElement("button");
@@ -2218,11 +2304,13 @@
         if (p.isError && p.supported) chip.classList.add("error");
         if (!p.supported) chip.classList.add("missing");
         chip.textContent = p.pair;
-        chip.addEventListener("click", () => {
-          openPairModal(idx);
-        });
+        chip.addEventListener("click", () => openPairModal(idx));
         modalStrip.appendChild(chip);
       });
+
+      toggleKernBtn.classList.toggle("active-toggle", state.modal.kernEnabled);
+      toggleKernBtn.textContent = state.modal.kernEnabled ? "KERN: ON" : "KERN: OFF";
+      modalCanvasContent.classList.toggle("kern-off", !state.modal.kernEnabled);
 
       if (state.modal.mode === "pair") {
         const item = state.modal.customPairItem || state.evaluatedPairs[state.modal.activePairIndex];
@@ -2232,26 +2320,29 @@
         document.getElementById("modalBadge").textContent = item.isError ? "FLAGGED ANOMALY" : (item.supported ? "OK" : "MISSING");
         toggleSidebearingsBtn.classList.toggle("active-toggle", state.modal.showSidebearings);
         toggleSidebearingsBtn.textContent = state.modal.showSidebearings ? "HIDE SIDEBEARINGS" : "SHOW SIDEBEARINGS";
+        toggleSolidContextBtn.style.display = state.modal.contextFrame !== "none" ? "inline-flex" : "none";
+        toggleSolidContextBtn.classList.toggle("active-toggle", state.modal.solidContext);
+        toggleSolidContextBtn.textContent = state.modal.solidContext ? "SOLID CONTEXT: ON" : "SOLID CONTEXT: OFF";
 
         const c1 = item.pair[0];
         const c2 = item.pair[1];
         const sbClass = state.modal.showSidebearings ? "sb-glyph-box show-sb" : "sb-glyph-box";
         const kernEm = state.modal.kernEnabled ? (item.kernValue / 1000) : 0;
-
+        const frame = state.modal.contextFrame !== "none" ? state.modal.contextFrame : "";
+        const frameHtml = frame ? `<span class="context-glyph ${state.modal.solidContext ? 'solid-context' : ''}">${escapeHtml(frame)}</span>` : "";
         let guidesHtml = `<div class="modal-pair-guides">`;
         if (state.otFont) {
+          const upm = state.otFont.unitsPerEm || 1000;
           const asc = state.otFont.ascender || 800;
-          const desc = state.otFont.descender || -200;
-          const total = asc - desc || 1000;
-          const baselinePct = (asc / total) * 100;
-          const xHeight = state.otFont.tables?.os2?.sxHeight || Math.round(asc * 0.52);
-          const capHeight = state.otFont.tables?.os2?.sCapHeight || Math.round(asc * 0.72);
-          const xPct = ((asc - xHeight) / total) * 100;
-          const capPct = ((asc - capHeight) / total) * 100;
+          const cap = state.otFont.tables?.os2?.sCapHeight || 700;
+          const xh = state.otFont.tables?.os2?.sxHeight || 500;
+          const capTop = Math.round(((asc - cap) / upm) * 100);
+          const xhTop = Math.round(((asc - xh) / upm) * 100);
+          const baseTop = Math.round((asc / upm) * 100);
           guidesHtml += `
-            <div class="metric-guide-line" style="top:${capPct.toFixed(1)}%"><span class="metric-guide-label">CAP</span></div>
-            <div class="metric-guide-line" style="top:${xPct.toFixed(1)}%"><span class="metric-guide-label">x-H</span></div>
-            <div class="metric-guide-line" style="top:${baselinePct.toFixed(1)}%;border-top-style:solid;"><span class="metric-guide-label">BASE</span></div>
+            <div class="metric-guide-line" style="top:${capTop}%;"><span class="metric-guide-label">CAP</span></div>
+            <div class="metric-guide-line" style="top:${xhTop}%;"><span class="metric-guide-label">x-H</span></div>
+            <div class="metric-guide-line" style="top:${baseTop}%;"><span class="metric-guide-label">BASE</span></div>
           `;
         }
         guidesHtml += `</div>`;
@@ -2261,21 +2352,20 @@
           const sb1 = getGlyphSidebearings(c1);
           const sb2 = getGlyphSidebearings(c2);
           if (sb1 && sb2) {
-            const activeKern = state.modal.kernEnabled ? item.kernValue : 0;
-            const netGap = sb1.rsb + sb2.lsb + activeKern;
+            const netGap = sb1.rsb + sb2.lsb + item.kernValue;
             const gapLabel = netGap < 0 ? `OVERLAP: ${Math.abs(netGap)} u` : `NET GAP: ${netGap} u`;
             sbReadoutHtml = `
               <div class="sb-metrics-readout">
                 <span class="sb-metric-pill"><strong>${escapeHtml(c1)}</strong> LSB: ${sb1.lsb} | RSB: ${sb1.rsb} | Adv: ${sb1.adv}</span>
                 <span class="sb-metric-pill"><strong>${escapeHtml(c2)}</strong> LSB: ${sb2.lsb} | RSB: ${sb2.rsb} | Adv: ${sb2.adv}</span>
-                <span class="sb-metric-pill"><strong>KERN</strong> ${activeKern > 0 ? "+" + activeKern : activeKern} u (${item.kernSide || "none"})</span>
+                <span class="sb-metric-pill"><strong>KERN</strong> ${item.kernValue > 0 ? "+" + item.kernValue : item.kernValue} u</span>
                 <span class="sb-metric-pill"><strong>${gapLabel}</strong></span>
               </div>
             `;
           } else {
             sbReadoutHtml = `
               <div class="sb-metrics-readout">
-                <span class="sb-metric-pill">Load a .TTF / .OTF / .WOFF font file to inspect exact UPM sidebearings &amp; intersection.</span>
+                <span class="sb-metric-pill">Load a .TTF / .OTF / .WOFF font file to inspect exact UPM sidebearings.</span>
               </div>
             `;
           }
@@ -2285,8 +2375,8 @@
           <div style="text-align:center;">
             <div class="modal-pair-display" style="${!item.supported ? 'opacity:0.16;' : ''}">
               ${guidesHtml}
-              <div class="modal-pair-ghost" aria-hidden="true"><span>${escapeHtml(c1)}</span><span>${escapeHtml(c2)}</span></div>
-              <span class="${sbClass}">${escapeHtml(c1)}</span><span class="${sbClass} kern-shift-glyph" style="margin-left:${kernEm}em;">${escapeHtml(c2)}</span>
+              ${!state.modal.solidContext ? `<div class="modal-pair-ghost" aria-hidden="true">${frameHtml}<span>${escapeHtml(c1)}</span><span>${escapeHtml(c2)}</span>${frameHtml}</div>` : ""}
+              ${frameHtml}<span class="${sbClass}">${escapeHtml(c1)}</span><span class="${sbClass} kern-shift-glyph" style="margin-left:${kernEm}em;">${escapeHtml(c2)}</span>${frameHtml}
             </div>
             ${sbReadoutHtml}
           </div>
@@ -2330,20 +2420,19 @@
         }
 
         const editable = !spec.readonly ? modalCanvasContent.querySelector(".modal-text-display") : null;
+        const textDisplay = modalCanvasContent.querySelector(".modal-text-display");
+        if (textDisplay) {
+          textDisplay.style.letterSpacing = `${state.modal.tracking / 1000}em`;
+          textDisplay.style.fontFeatureSettings = [
+            `"liga" ${state.modal.otLiga ? 1 : 0}`,
+            `"smcp" ${state.modal.otSmcp ? 1 : 0}`,
+            `"onum" ${state.modal.otOnum ? 1 : 0}`
+          ].join(", ");
+        }
         if (editable) {
           editable.addEventListener("mousedown", (e) => e.stopPropagation());
           editable.addEventListener("keydown", (e) => {
             if (e.key !== "Escape") e.stopPropagation();
-          });
-          editable.addEventListener("input", () => {
-            const offset = getCaretOffset(editable);
-            if (spec.type === "heading") {
-              editable.innerHTML = formatTextWithMissingAndErrors(editable.innerText);
-            } else {
-              const lines = editable.innerText.split(/\n+/).filter((l) => l.length > 0);
-              editable.innerHTML = lines.map((l) => `<p>${formatTextWithMissingAndErrors(l)}</p>`).join("");
-            }
-            setCaretOffset(editable, offset);
           });
         }
       }
@@ -2354,9 +2443,57 @@
       renderModalContent();
     });
 
+    toggleSolidContextBtn.addEventListener("click", () => {
+      state.modal.solidContext = !state.modal.solidContext;
+      renderModalContent();
+    });
+
     toggleKernBtn.addEventListener("click", () => {
       state.modal.kernEnabled = !state.modal.kernEnabled;
       renderModalContent();
+    });
+
+    contextFrameSelect.addEventListener("change", (e) => {
+      state.modal.contextFrame = e.target.value;
+      renderModalContent();
+    });
+
+    trackingSlider.addEventListener("input", (e) => {
+      state.modal.tracking = parseInt(e.target.value, 10);
+      trackingVal.textContent = e.target.value;
+      const textDisplay = modalCanvasContent.querySelector(".modal-text-display");
+      if (textDisplay) {
+        textDisplay.style.letterSpacing = `${state.modal.tracking / 1000}em`;
+      }
+    });
+
+    function updateOtFeaturesOnText() {
+      const textDisplay = modalCanvasContent.querySelector(".modal-text-display");
+      if (textDisplay) {
+        textDisplay.style.fontFeatureSettings = [
+          `"liga" ${state.modal.otLiga ? 1 : 0}`,
+          `"smcp" ${state.modal.otSmcp ? 1 : 0}`,
+          `"onum" ${state.modal.otOnum ? 1 : 0}`
+        ].join(", ");
+      }
+    }
+
+    otLigaBtn.addEventListener("click", () => {
+      state.modal.otLiga = !state.modal.otLiga;
+      otLigaBtn.classList.toggle("active", state.modal.otLiga);
+      updateOtFeaturesOnText();
+    });
+
+    otSmcpBtn.addEventListener("click", () => {
+      state.modal.otSmcp = !state.modal.otSmcp;
+      otSmcpBtn.classList.toggle("active", state.modal.otSmcp);
+      updateOtFeaturesOnText();
+    });
+
+    otOnumBtn.addEventListener("click", () => {
+      state.modal.otOnum = !state.modal.otOnum;
+      otOnumBtn.classList.toggle("active", state.modal.otOnum);
+      updateOtFeaturesOnText();
     });
 
     customPairInput.addEventListener("input", (e) => {
@@ -2417,12 +2554,33 @@
       if (e.key === "Escape") {
         state.modal.isOpen = false;
         modal.classList.remove("open");
+      } else if (e.code === "Space" && state.modal.mode === "pair" && state.modal.contextFrame !== "none") {
+        const tag = document.activeElement?.tagName;
+        if (tag !== "INPUT" && tag !== "SELECT" && tag !== "TEXTAREA") {
+          e.preventDefault();
+          if (!state.modal.solidContext) {
+            state.modal.solidContext = true;
+            renderModalContent();
+          }
+        }
       } else if (e.key === "ArrowRight" && state.modal.mode === "pair") {
         state.modal.activePairIndex = (state.modal.activePairIndex + 1) % state.evaluatedPairs.length;
         renderModalContent();
       } else if (e.key === "ArrowLeft" && state.modal.mode === "pair") {
         state.modal.activePairIndex = (state.modal.activePairIndex - 1 + state.evaluatedPairs.length) % state.evaluatedPairs.length;
         renderModalContent();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (!state.modal.isOpen) return;
+      if (e.code === "Space" && state.modal.mode === "pair" && state.modal.solidContext) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== "INPUT" && tag !== "SELECT" && tag !== "TEXTAREA") {
+          e.preventDefault();
+          state.modal.solidContext = false;
+          renderModalContent();
+        }
       }
     });
 
@@ -2442,6 +2600,23 @@
       state.errorsOnly = e.target.checked;
       document.getElementById("pillErrorsOnly").classList.toggle("active", state.errorsOnly);
       renderApp();
+    });
+
+    function setDarkPolarity(enabled) {
+      state.darkPolarity = enabled;
+      document.getElementById("togglePolarity").checked = enabled;
+      document.getElementById("pillPolarity").classList.toggle("active", enabled);
+      document.getElementById("modalTogglePolarity").checked = enabled;
+      document.getElementById("modalPillPolarity").classList.toggle("active", enabled);
+      document.body.classList.toggle("dark-polarity", enabled);
+    }
+
+    document.getElementById("togglePolarity").addEventListener("change", (e) => {
+      setDarkPolarity(e.target.checked);
+    });
+
+    document.getElementById("modalTogglePolarity").addEventListener("change", (e) => {
+      setDarkPolarity(e.target.checked);
     });
 
     // Export Audit Report Modal Logic
